@@ -47,7 +47,7 @@ window.CONFIG = {
     { src: "assets/photos/scratch-5.jpg", caption: "Sweetest smile in purple", position: "center 20%" },
   ],
 
-  // 10 unique photos for Room V — 3D Rotating Old Memories Gallery
+  // 14 unique photos for Room V — 3D Rotating Old Memories Gallery
   OLD_MEMORIES: [
     { src: "assets/old/old-1.jpg", caption: "Jasmine, silk & pure grace", position: "center 20%" },
     { src: "assets/old/old-2.jpg", caption: "Golden days by the lake", position: "center 25%" },
@@ -59,14 +59,23 @@ window.CONFIG = {
     { src: "assets/old/old-8.jpg", caption: "Cutest pout on record", position: "center 24%" },
     { src: "assets/old/old-9.jpg", caption: "Wink & endless good vibes", position: "center 24%" },
     { src: "assets/old/old-10.jpg", caption: "Balloons & the brightest laugh", position: "center 30%" },
+    { src: "assets/old/old-11.jpg", caption: "Pastel greens & soft smiles", position: "center 22%" },
+    { src: "assets/old/old-12.jpg", caption: "Shy candid in yellow & pink", position: "center 24%" },
+    { src: "assets/old/old-13.jpg", caption: "Tiny boss saluting from day one", position: "center 22%" },
+    { src: "assets/old/old-14.jpg", caption: "Butterfly dress & pure sunshine", position: "center 18%" },
   ],
 
-  // 4 Video Memories for Room VI — Cinema Reel (original voice/audio preserved!)
+  // 9 Video Memories for Room VI — Cinema Reel (original voice/audio preserved!)
   VIDEOS: [
     { src: "assets/videos/video-1.mp4", title: "Reel I", caption: "Moments worth replaying forever" },
     { src: "assets/videos/video-2.mp4", title: "Reel II", caption: "Pure joy caught on camera" },
     { src: "assets/videos/video-3.mp4", title: "Reel III", caption: "Unfiltered laughs & real vibes" },
     { src: "assets/videos/video-4.mp4", title: "Reel IV", caption: "A tiny film for my favorite person" },
+    { src: "assets/videos/video-5.mp4", title: "Reel V", caption: "Golden throwback energy" },
+    { src: "assets/videos/video-6.mp4", title: "Reel VI", caption: "Always making life funnier" },
+    { src: "assets/videos/video-7.mp4", title: "Reel VII", caption: "Core memory on replay" },
+    { src: "assets/videos/video-8.mp4", title: "Reel VIII", caption: "Good times & loud laughs" },
+    { src: "assets/videos/video-9.mp4", title: "Reel IX", caption: "One last unforgettable clip" },
   ],
 
   // Accessibility / UI labels

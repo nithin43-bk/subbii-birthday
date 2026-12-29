@@ -2875,9 +2875,9 @@ button {
 }
 
 .s13-viewport {
-  --card-w: clamp(134px, 21vw, 188px);
-  --card-h: clamp(182px, 28vw, 256px);
-  --ring-r: clamp(220px, 37vw, 395px);
+  --card-w: clamp(124px, 18vw, 172px);
+  --card-h: clamp(170px, 24vw, 236px);
+  --ring-r: clamp(305px, 43vw, 485px);
   position: relative;
   z-index: 11;
   width: 100%;
@@ -3360,9 +3360,9 @@ button {
 
 .s14-reels {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  width: min(100%, 540px);
+  width: min(100%, 580px);
 }
 
 .s14-reel-btn {
@@ -3506,15 +3506,15 @@ button {
 
 @media (max-width: 600px) {
   .s13-viewport {
-    --card-w: 126px;
-    --card-h: 174px;
-    --ring-r: 205px;
-    max-height: 360px;
+    --card-w: 108px;
+    --card-h: 152px;
+    --ring-r: 265px;
+    max-height: 340px;
   }
 
   .s14-reels {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
   }
 
   .s14-screen {
