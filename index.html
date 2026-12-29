@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy Birthday Surprise</title>
+
+  <!-- Google Fonts: Great Vibes, Chewy, Patrick Hand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chewy&family=Great+Vibes&family=Patrick+Hand&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- GSAP from CDN (optional enhancement; app falls back gracefully if unavailable) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <!-- Background music element (started only after first tap) -->
+  <audio id="bg-music" loop preload="metadata"></audio>
+
+  <!-- Small round mute button top-right -->
+  <button
+    id="mute-btn"
+    class="mute-btn"
+    type="button"
+    aria-label="Toggle music"
+    aria-pressed="false"
+  >
+    <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <main id="stage" class="stage">
+    <!-- ==================== SCENE 1: BOW AND ARROW ==================== -->
+    <section id="scene-1" class="scene scene-1" aria-label="Scene 1">
+      <div class="ambient-bokeh" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <canvas id="s1-burst-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="s1-content">
+        <p id="s1-prompt" class="s1-prompt playful-text"></p>
+
+        <div class="s1-heart-wrap" id="s1-heart-wrap">
+          <div class="s1-heart-glow" aria-hidden="true"></div>
+          <svg id="s1-heart-svg" class="s1-heart-svg" viewBox="0 0 240 220" role="img" aria-label="Glossy heart">
+            <defs>
+              <radialGradient id="heartBodyGrad" cx="36%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ff8fb3" />
+                <stop offset="32%" stop-color="#f2497e" />
+                <stop offset="72%" stop-color="#d41c5d" />
+                <stop offset="100%" stop-color="#8c0d3b" />
+              </radialGradient>
+              <radialGradient id="heartInnerGlow" cx="62%" cy="68%" r="48%">
+                <stop offset="0%" stop-color="#ff7ea8" stop-opacity="0.5" />
+                <stop offset="100%" stop-color="#ff7ea8" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="heartSpecLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+                <stop offset="55%" stop-color="#ffe6ef" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="heartRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffd1e1" stop-opacity="0.8" />
+                <stop offset="100%" stop-color="#69082c" stop-opacity="0.7" />
+              </linearGradient>
+              <filter id="heartDrop" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#c2185b" flood-opacity="0.35" />
+              </filter>
+            </defs>
+
+            <path
+              d="M120 198 C120 198 22 138 22 72 C22 36 51 12 83 12 C102 12 115 24 120 38 C125 24 138 12 157 12 C189 12 218 36 218 72 C218 138 120 198 120 198 Z"
+              fill="url(#heartBodyGrad)"
+              stroke="url(#heartRim)"
+              stroke-width="2"
+              filter="url(#heartDrop)"
+            />
+            <path
+              d="M120 194 C120 194 28 136 28 73 C28 41 54 18 84 18 C101 18 113 29 120 43 C127 29 139 18 156 18 C186 18 212 41 212 73 C212 136 120 194 120 194 Z"
+              fill="url(#heartInnerGlow)"
+            />
+            <!-- Glossy 3D specular highlights -->
+            <path
+              d="M52 67 C50 43 68 27 88 27 C93 27 95 33 90 36 C74 42 64 54 63 69 C62 76 53 75 52 67 Z"
+              fill="url(#heartSpecLeft)"
+            />
+            <ellipse cx="78" cy="40" rx="11" ry="6" transform="rotate(-24 78 40)" fill="#ffffff" fill-opacity="0.55" />
+            <ellipse cx="176" cy="52" rx="7" ry="12" transform="rotate(-28 176 52)" fill="#ffd8e6" fill-opacity="0.3" />
+            <path
+              d="M188 89 C185 119 156 151 124 176"
+              fill="none"
+              stroke="#ff9ec0"
+              stroke-opacity="0.45"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <p id="s1-after" class="s1-after script-text" aria-live="polite"></p>
+      </div>
+
+      <!-- Full-screen SVG layer for flying arrow + guide line -->
+      <svg id="s1-overlay-svg" class="s1-overlay-svg" aria-hidden="true">
+        <line id="s1-aim-line" class="s1-aim-line" x1="0" y1="0" x2="0" y2="0" />
+        <g id="s1-flying-arrow" class="s1-flying-arrow" opacity="0">
+          <!-- shaft -->
+          <line x1="-54" y1="0" x2="36" y2="0" stroke="#7a3b2e" stroke-width="3.6" stroke-linecap="round" />
+          <!-- fletching -->
+          <path d="M-54 0 L-66 -9 L-56 -9 L-45 0 Z" fill="#e83e72" />
+          <path d="M-54 0 L-66 9 L-56 9 L-45 0 Z" fill="#f9ebc8" stroke="#c2185b" stroke-width="1" />
+          <path d="M-46 0 L-56 -7 L-49 -7 L-39 0 Z" fill="#e0a83a" />
+          <path d="M-46 0 L-56 7 L-49 7 L-39 0 Z" fill="#e0a83a" />
+          <!-- gold tip heart -->
+          <path d="M32 0 C32 -6 40 -9 44 -4 C47 -1 52 0 54 0 C52 0 47 1 44 4 C40 9 32 6 32 0 Z" fill="#e0a83a" stroke="#b07616" stroke-width="1" />
+          <path d="M40 0 L53 0 L42 -5 Z" fill="#ffe18d" opacity="0.7" />
+        </g>
+      </svg>
+
+      <!-- Interactive Bow Bottom-Left -->
+      <div class="s1-bow-zone" id="s1-bow-zone" tabindex="0" role="button" aria-label="Pull bow and arrow">
+        <div class="s1-bow-wrap" id="s1-bow-wrap">
+          <svg id="s1-bow-svg" class="s1-bow-svg" viewBox="-70 -75 150 150" overflow="visible">
+            <defs>
+              <linearGradient id="bowWood" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f2c464" />
+                <stop offset="48%" stop-color="#c98524" />
+                <stop offset="100%" stop-color="#7c3e1d" />
+              </linearGradient>
+              <linearGradient id="arrowWood" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#703425" />
+                <stop offset="100%" stop-color="#b86b43" />
+              </linearGradient>
+            </defs>
+            <!-- String -->
+            <path id="s1-bowstring" d="M-8 -54 L-12 0 L-8 54" fill="none" stroke="#fff3db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Bow limbs -->
+            <path id="s1-bow-body" d="M-8 -54 C28 -36 30 -14 26 0 C30 14 28 36 -8 54" fill="none" stroke="url(#bowWood)" stroke-width="7.5" stroke-linecap="round" />
+            <!-- Ornamental gold grip & tips -->
+            <path d="M25 -10 L26 0 L25 10" fill="none" stroke="#e83e72" stroke-width="9" stroke-linecap="round" />
+            <circle cx="-8" cy="-54" r="4.5" fill="#e0a83a" />
+            <circle cx="-8" cy="54" r="4.5" fill="#e0a83a" />
+            <!-- Nocked Arrow -->
+            <g id="s1-nocked-arrow" transform="translate(-12, 0)">
+              <line x1="-20" y1="0" x2="62" y2="0" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round" />
+              <line x1="-16" y1="-0.8" x2="54" y2="-0.8" stroke="#c77e52" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
+              <path d="M-16 0 L-28 -8.5 L-18 -8.5 L-7 0 Z" fill="#e83e72" />
+              <path d="M-16 0 L-28 8.5 L-18 8.5 L-7 0 Z" fill="#fff5f8" stroke="#c2185b" stroke-width="0.9" />
+              <path d="M-8 0 L-18 -6.5 L-11 -6.5 L-1 0 Z" fill="#e0a83a" />
+              <path d="M-8 0 L-18 6.5 L-11 6.5 L-1 0 Z" fill="#e0a83a" />
+              <path d="M56 0 L68 -7 L72 0 L68 7 Z" fill="#e0a83a" stroke="#a66f14" stroke-width="1" />
+              <path d="M57 0 L71 0 L67 -5.5 Z" fill="#ffe7a3" opacity="0.7" />
+            </g>
+          </svg>
+        </div>
+        <span id="s1-hint" class="s1-hint"></span>
+      </div>
+
+      <button id="s1-continue" class="tap-continue is-hidden" type="button"></button>
+    </section>
+
+    <!-- ==================== SCENE 2: BIRTHDAY REVEAL ==================== -->
+    <section id="scene-2" class="scene scene-2" aria-label="Scene 2">
+      <div class="s2-orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+        <span class="orb orb-4"></span>
+        <span class="orb orb-5"></span>
+      </div>
+
+      <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
+      <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
+
+      <div class="s2-content">
+        <p id="s2-intro" class="s2-intro"></p>
+        <div class="s2-title-wrap">
+          <h1 id="s2-title" class="s2-title script-text" aria-label=""></h1>
+          <svg class="s2-underline-svg" viewBox="0 0 420 38" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path
+              id="s2-underline-path"
+              d="M20 22 C110 8, 220 34, 396 14"
+              fill="none"
+              stroke="#e0a83a"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <circle id="s2-underline-spark" cx="396" cy="14" r="5" fill="#ffe28c" opacity="0" />
+          </svg>
+        </div>
+        <p id="s2-subtitle" class="s2-subtitle"></p>
+      </div>
+
+      <button id="s2-continue" class="tap-continue tap-continue-light is-hidden" type="button"></button>
+    </section>
+
+    <!-- ==================== SCENE 3: HEART TREE ==================== -->
+    <section id="scene-3" class="scene scene-3" aria-label="Scene 3">
+      <div class="s3-layout">
+        <div class="s3-card" id="s3-card">
+          <div class="s3-card-accent" aria-hidden="true">&#10022;</div>
+          <div id="s3-lines" class="s3-lines"></div>
+          <span class="s3-cursor" id="s3-cursor" aria-hidden="true"></span>
+        </div>
+
+        <div class="s3-tree-stage" id="s3-tree-stage">
+          <canvas id="s3-hearts-canvas" class="s3-hearts-canvas" aria-hidden="true"></canvas>
+          <svg id="s3-tree-svg" class="s3-tree-svg" viewBox="0 0 420 460" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <defs>
+              <linearGradient id="trunkGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#4e192f" />
+                <stop offset="55%" stop-color="#6e2e3d" />
+                <stop offset="100%" stop-color="#8b424d" />
+              </linearGradient>
+            </defs>
+            <!-- Soft ground shadow -->
+            <ellipse cx="210" cy="444" rx="92" ry="12" fill="#e83e72" fill-opacity="0.14" />
+            <!-- Trunk -->
+            <path class="tree-stroke trunk-main" d="M210 446 C208 395, 198 350, 206 296 C212 260, 207 232, 210 198" stroke="url(#trunkGrad)" stroke-width="18" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke trunk-root-l" d="M206 432 C192 436, 174 441, 158 446" stroke="#4e192f" stroke-width="9" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke trunk-root-r" d="M214 432 C228 436, 246 441, 262 446" stroke="#4e192f" stroke-width="9" stroke-linecap="round" fill="none" />
+            <!-- Main branches -->
+            <path class="tree-stroke branch-1" d="M206 300 C176 276, 146 254, 118 220" stroke="#6e2e3d" stroke-width="10" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke branch-2" d="M209 288 C240 264, 272 246, 304 214" stroke="#6e2e3d" stroke-width="9.5" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke branch-3" d="M207 254 C180 226, 162 198, 146 164" stroke="#783545" stroke-width="7.5" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke branch-4" d="M209 246 C236 220, 258 190, 276 158" stroke="#783545" stroke-width="7.5" stroke-linecap="round" fill="none" />
+            <!-- Secondary twigs -->
+            <path class="tree-stroke twig-1" d="M150 250 C128 242, 108 246, 94 236" stroke="#85404f" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke twig-2" d="M270 242 C292 236, 314 238, 326 228" stroke="#85404f" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke twig-3" d="M210 212 C196 184, 198 158, 194 134" stroke="#85404f" stroke-width="5" stroke-linecap="round" fill="none" />
+            <path class="tree-stroke twig-4" d="M210 212 C226 184, 232 162, 238 136" stroke="#85404f" stroke-width="5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+      </div>
+
+      <canvas id="s3-drift-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <button id="s3-continue" class="tap-continue is-hidden" type="button"></button>
+    </section>
+
+    <!-- ==================== SCENE 4: GIFT BOX ==================== -->
+    <section id="scene-4" class="scene scene-4" aria-label="Scene 4">
+      <div class="s4-sparkles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="s4-content">
+        <button id="s4-gift-btn" class="s4-gift-btn" type="button" aria-label="Open gift box">
+          <div class="s4-gift-glow" aria-hidden="true"></div>
+          <div class="s4-magic-beam" aria-hidden="true"></div>
+          <svg class="s4-gift-svg" viewBox="0 0 260 250" role="img" aria-label="Pink hand-drawn gift box">
+            <defs>
+              <linearGradient id="giftBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8ab0" />
+                <stop offset="55%" stop-color="#e83e72" />
+                <stop offset="100%" stop-color="#c2185b" />
+              </linearGradient>
+              <linearGradient id="giftLidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffa4c2" />
+                <stop offset="100%" stop-color="#e83e72" />
+              </linearGradient>
+              <linearGradient id="giftRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe089" />
+                <stop offset="55%" stop-color="#e0a83a" />
+                <stop offset="100%" stop-color="#b9801c" />
+              </linearGradient>
+            </defs>
+
+            <!-- Ground shadow -->
+            <ellipse cx="130" cy="222" rx="84" ry="13" fill="#3d0c24" fill-opacity="0.14" />
+
+            <!-- Box Base -->
+            <g class="gift-base">
+              <path
+                d="M52 114 C50 112, 206 111, 208 114 C211 142, 208 190, 205 212 C180 218, 76 218, 55 212 C50 190, 49 144, 52 114 Z"
+                fill="url(#giftBoxGrad)"
+                stroke="#3d0c24"
+                stroke-width="3.4"
+                stroke-linejoin="round"
+              />
+              <!-- Cute sketchy shading lines -->
+              <path d="M62 128 L61 202" stroke="#ffd2e2" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" />
+              <path d="M196 130 L195 204" stroke="#8a0d3d" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round" />
+              <!-- Vertical gold ribbon -->
+              <path
+                d="M114 114 C114 146, 115 182, 114 215 L146 215 C147 182, 146 146, 146 114 Z"
+                fill="url(#giftRibbon)"
+                stroke="#3d0c24"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <!-- Subtle polka hearts on box -->
+              <path d="M84 162 C80 157 73 160 75 166 C77 171 84 175 84 175 C84 175 91 171 93 166 C95 160 88 157 84 162 Z" fill="#ffd9e6" fill-opacity="0.55" />
+              <path d="M175 178 C172 174 167 176 168 181 C170 185 175 188 175 188 C175 188 180 185 182 181 C183 176 178 174 175 178 Z" fill="#ffd9e6" fill-opacity="0.55" />
+            </g>
+
+            <!-- Box Lid (animates upward on tap) -->
+            <g id="s4-gift-lid" class="gift-lid">
+              <!-- Bow loops -->
+              <path
+                d="M128 84 C112 52, 72 44, 68 68 C65 86, 98 92, 126 88 Z"
+                fill="url(#giftRibbon)"
+                stroke="#3d0c24"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M132 84 C148 52, 188 44, 192 68 C195 86, 162 92, 134 88 Z"
+                fill="url(#giftRibbon)"
+                stroke="#3d0c24"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <path d="M84 68 C94 64, 108 70, 118 80" fill="none" stroke="#fff3c7" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M176 68 C166 64, 152 70, 142 80" fill="none" stroke="#fff3c7" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Bow knot -->
+              <ellipse cx="130" cy="84" rx="14" ry="11" fill="#ffe28c" stroke="#3d0c24" stroke-width="3.2" />
+              <!-- Lid rectangle -->
+              <path
+                d="M40 88 C38 86, 222 85, 220 88 C223 99, 222 114, 218 122 C192 127, 68 127, 42 122 C38 113, 38 99, 40 88 Z"
+                fill="url(#giftLidGrad)"
+                stroke="#3d0c24"
+                stroke-width="3.4"
+                stroke-linejoin="round"
+              />
+              <!-- Lid ribbon band -->
+              <path
+                d="M111 87 L149 87 L148 124 L112 124 Z"
+                fill="url(#giftRibbon)"
+                stroke="#3d0c24"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <!-- Glossy rim -->
+              <path d="M52 96 L98 95" stroke="#ffd8e5" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" />
+            </g>
+          </svg>
+        </button>
+
+        <p id="s4-prompt" class="s4-prompt playful-text"></p>
+      </div>
+
+      <canvas id="s4-pop-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="s4-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
+    </section>
+
+    <!-- Placeholders for Scenes 5-12 & Final (built next) -->
+    <!-- ==================== SCENE 5: ROSE SHOWER ==================== -->
+    <section id="scene-5" class="scene scene-5" aria-label="Scene 5">
+      <div class="s5-bg-glow" aria-hidden="true"></div>
+      <canvas id="s5-rose-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="s5-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
+      <p id="s5-whisper" class="s5-whisper script-text"></p>
+      <button id="s5-continue" class="tap-continue is-hidden" type="button"></button>
+    </section>
+
+    <!-- ==================== SCENE 6: FROM ME TO YOU ==================== -->
+    <section id="scene-6" class="scene scene-6" aria-label="Scene 6">
+      <div class="s6-content">
+        <h2 id="s6-title" class="s6-title script-text"></h2>
+        <p id="s6-line" class="s6-line"></p>
+
+        <div class="s6-couple-wrap" id="s6-couple-wrap">
+          <div class="s6-aura" aria-hidden="true"></div>
+          <svg class="s6-couple-svg" viewBox="0 0 360 280" role="img" aria-label="Two best friends celebrating a birthday">
+            <defs>
+              <linearGradient id="friendShirtA" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff8ab0" />
+                <stop offset="100%" stop-color="#c2185b" />
+              </linearGradient>
+              <linearGradient id="friendShirtB" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6b2546" />
+                <stop offset="100%" stop-color="#3d0c24" />
+              </linearGradient>
+              <radialGradient id="warmGlowBetween" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe28c" stop-opacity="0.72" />
+                <stop offset="55%" stop-color="#ff8ab0" stop-opacity="0.26" />
+                <stop offset="100%" stop-color="#ff8ab0" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft ground shadow & glow -->
+            <ellipse cx="180" cy="252" rx="122" ry="14" fill="#c2185b" fill-opacity="0.14" />
+            <circle cx="180" cy="96" r="58" fill="url(#warmGlowBetween)" />
+
+            <!-- Floating golden birthday star & confetti between them -->
+            <g class="s6-floating-heart">
+              <path
+                d="M180 20 L186 38 L205 38 L190 49 L196 67 L180 56 L164 67 L170 49 L155 38 L174 38 Z"
+                fill="#e0a83a"
+                stroke="#fff4c4"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- Festive confetti dots & streamers -->
+            <circle cx="118" cy="48" r="4" fill="#e83e72" opacity="0.85" />
+            <circle cx="242" cy="46" r="4" fill="#e0a83a" opacity="0.85" />
+            <circle cx="96" cy="92" r="3" fill="#e0a83a" opacity="0.7" />
+            <circle cx="268" cy="88" r="3.2" fill="#e83e72" opacity="0.75" />
+            <rect x="136" y="26" width="8" height="4" rx="2" transform="rotate(-24 136 26)" fill="#ff8ab0" />
+            <rect x="218" y="24" width="8" height="4" rx="2" transform="rotate(28 218 24)" fill="#f2b84b" />
+
+            <!-- Left best friend (waving cheerfully) -->
+            <g class="s6-person-left">
+              <!-- Legs -->
+              <path d="M124 202 L120 248" stroke="#3d0c24" stroke-width="14" stroke-linecap="round" />
+              <path d="M144 202 L147 248" stroke="#3d0c24" stroke-width="14" stroke-linecap="round" />
+              <!-- Shirt / hoodie -->
+              <path d="M108 144 C110 124, 154 124, 158 144 L162 206 C146 212, 118 212, 106 206 Z" fill="url(#friendShirtB)" />
+              <!-- Waving arm -->
+              <path d="M112 148 C96 136, 92 118, 96 104" fill="none" stroke="#4f1631" stroke-width="11" stroke-linecap="round" />
+              <circle cx="96" cy="100" r="6.5" fill="#f7cfb8" />
+              <!-- Shoulder-bump arm -->
+              <path d="M154 146 C168 148, 178 152, 186 156" fill="none" stroke="#4f1631" stroke-width="11" stroke-linecap="round" />
+              <!-- Head -->
+              <circle cx="134" cy="102" r="23" fill="#f7cfb8" />
+              <!-- Hair -->
+              <path d="M111 98 C111 75, 154 73, 158 97 C150 86, 132 84, 120 91 C116 94, 113 98, 111 98 Z" fill="#3d0c24" />
+              <!-- Big happy grin -->
+              <circle cx="127" cy="102" r="2.2" fill="#3d0c24" />
+              <circle cx="143" cy="102" r="2.2" fill="#3d0c24" />
+              <circle cx="121" cy="109" r="3.6" fill="#ff8ab0" opacity="0.45" />
+              <circle cx="148" cy="109" r="3.6" fill="#ff8ab0" opacity="0.45" />
+              <path d="M128 111 Q135 119 142 111" fill="none" stroke="#7c3e2d" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Right best friend (birthday star with party hat!) -->
+            <g class="s6-person-right">
+              <!-- Legs -->
+              <path d="M214 206 L212 248" stroke="#f0bfa3" stroke-width="11" stroke-linecap="round" />
+              <path d="M234 206 L237 248" stroke="#f0bfa3" stroke-width="11" stroke-linecap="round" />
+              <!-- Outfit -->
+              <path d="M204 144 C208 128, 240 128, 244 144 L256 212 C234 220, 206 220, 192 212 Z" fill="url(#friendShirtA)" />
+              <path d="M205 168 Q224 174 244 168" fill="none" stroke="#ffe089" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Hair behind -->
+              <path d="M201 104 C198 80, 246 76, 250 108 C253 125, 251 138, 242 146 L208 144 C201 132, 200 118, 201 104 Z" fill="#4f1c2e" />
+              <!-- Head -->
+              <circle cx="224" cy="105" r="22" fill="#f9d6c2" />
+              <!-- Soft bangs -->
+              <path d="M204 101 C208 86, 234 82, 244 98 C232 93, 216 95, 204 101 Z" fill="#4f1c2e" />
+              <!-- Cute Birthday Party Hat -->
+              <path d="M210 83 L225 46 L241 82 Z" fill="#e0a83a" stroke="#fff4c4" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M216 70 L236 69" stroke="#e83e72" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="225" cy="45" r="5" fill="#e83e72" />
+              <!-- Cheering arm -->
+              <path d="M242 148 C258 136, 266 118, 262 104" fill="none" stroke="#f9d6c2" stroke-width="9.5" stroke-linecap="round" />
+              <circle cx="262" cy="100" r="6" fill="#f9d6c2" />
+              <!-- Side-hug / high-five arm -->
+              <path d="M206 148 C196 152, 188 156, 184 158" fill="none" stroke="#f9d6c2" stroke-width="9.5" stroke-linecap="round" />
+              <!-- Happy grin -->
+              <circle cx="216" cy="105" r="2.2" fill="#3d0c24" />
+              <circle cx="232" cy="105" r="2.2" fill="#3d0c24" />
+              <circle cx="210" cy="111" r="3.6" fill="#ff7ea8" opacity="0.5" />
+              <circle cx="237" cy="111" r="3.6" fill="#ff7ea8" opacity="0.5" />
+              <path d="M217 113 Q224 121 231 113" fill="none" stroke="#7c3e2d" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Fist bump / cheers sparkle -->
+            <circle cx="185" cy="157" r="6" fill="#ffe28c" opacity="0.85" />
+            <circle cx="185" cy="157" r="2.5" fill="#fff" />
+          </svg>
+        </div>
+      </div>
+
+      <button id="s6-continue" class="tap-continue is-hidden" type="button"></button>
+    </section>
+
+    <!-- ==================== SCENE 7: PHOTO COLLAGE ==================== -->
+    <section id="scene-7" class="scene scene-7" aria-label="Scene 7">
+      <div class="s7-content">
+        <h2 id="s7-heading" class="s7-heading script-text"></h2>
+        <div id="s7-grid" class="s7-grid" role="list"></div>
+        <button id="s7-enter-btn" class="s7-enter-btn is-hidden" type="button"></button>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 8: MUSEUM DOOR ==================== -->
+    <section id="scene-8" class="scene scene-8" aria-label="Scene 8">
+      <div class="s8-spotlight" aria-hidden="true"></div>
+      <div class="s8-content">
+        <p id="s8-prompt" class="s8-prompt playful-text"></p>
+
+        <div class="s8-knock-dots" id="s8-knock-dots" aria-hidden="true">
+          <span class="s8-dot"></span>
+          <span class="s8-dot"></span>
+          <span class="s8-dot"></span>
+        </div>
+
+        <div class="s8-doorway-wrap">
+          <div class="s8-arch-frame">
+            <!-- Golden interior behind the door -->
+            <div class="s8-interior">
+              <div class="s8-light-beams" aria-hidden="true"></div>
+              <p id="s8-welcome" class="s8-welcome script-text"></p>
+            </div>
+
+            <!-- 3D Swinging Door Leaf -->
+            <button id="s8-door-btn" class="s8-door-leaf" type="button" aria-label="Knock on the door">
+              <span class="s8-door-panel-top"></span>
+              <span class="s8-nameplate" id="s8-nameplate"></span>
+              <span class="s8-knocker-wrap" id="s8-knocker-wrap" aria-hidden="true">
+                <span class="s8-knocker-plate"></span>
+                <span class="s8-knocker-ring"></span>
+              </span>
+              <span class="s8-door-panel-bottom"></span>
+              <span class="s8-door-knob" aria-hidden="true"></span>
+            </button>
+
+            <span class="s8-ripple" id="s8-ripple" aria-hidden="true"></span>
+          </div>
+          <div class="s8-floor-glow" id="s8-floor-glow" aria-hidden="true"></div>
+        </div>
+
+        <p id="s8-status" class="s8-status" aria-live="polite"></p>
+      </div>
+    </section>
+    <!-- ==================== SCENE 9: ROOM 1 — SCRATCH PHOTO ==================== -->
+    <section id="scene-9" class="scene scene-9 room-scene" aria-label="Room 1: Scratch photo">
+      <div class="room-content s9-content">
+        <span id="s9-room-label" class="room-badge"></span>
+        <h2 id="s9-title" class="room-title script-text"></h2>
+        <p id="s9-hint" class="room-hint"></p>
+
+        <div class="s9-gallery-row">
+          <button id="s9-prev" class="s9-arrow" type="button" aria-label="Previous photo">&#8249;</button>
+
+          <div class="s9-gold-frame" id="s9-gold-frame">
+            <div class="s9-photo-area" id="s9-photo-area">
+              <div id="s9-photo-layer" class="s9-photo-layer"></div>
+              <canvas id="s9-scratch-canvas" class="s9-scratch-canvas"></canvas>
+            </div>
+            <p id="s9-caption" class="s9-caption"></p>
+          </div>
+
+          <button id="s9-next-photo" class="s9-arrow" type="button" aria-label="Next photo">&#8250;</button>
+        </div>
+
+        <p id="s9-cleared-note" class="s9-cleared-note" aria-live="polite"></p>
+        <button id="s9-next-room" class="room-next-btn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 10: ROOM 2 — PUZZLE ==================== -->
+    <section id="scene-10" class="scene scene-10 room-scene" aria-label="Room 2: Puzzle">
+      <canvas id="s10-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div class="room-content s10-content">
+        <span id="s10-room-label" class="room-badge"></span>
+        <h2 id="s10-title" class="room-title script-text"></h2>
+        <p id="s10-hint" class="room-hint"></p>
+
+        <div class="s10-stats">
+          <span class="s10-stat"><span id="s10-moves-label"></span>: <strong id="s10-moves">0</strong></span>
+          <span class="s10-stat"><span id="s10-time-label"></span>: <strong id="s10-time">0:00</strong></span>
+        </div>
+
+        <div class="s10-board-frame">
+          <div id="s10-board" class="s10-board" role="grid" aria-label="Photo puzzle grid"></div>
+        </div>
+
+        <p id="s10-solved-msg" class="s10-solved-msg" aria-live="polite"></p>
+
+        <div class="s10-actions">
+          <button id="s10-solve-btn" class="room-ghost-btn" type="button"></button>
+          <button id="s10-next-room" class="room-next-btn is-hidden" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 11: ROOM 3 — LETTER & VOICE NOTE ==================== -->
+    <section id="scene-11" class="scene scene-11 room-scene" aria-label="Room 3: Letter">
+      <div class="room-content s11-content">
+        <span id="s11-room-label" class="room-badge"></span>
+        <h2 id="s11-title" class="room-title script-text"></h2>
+
+        <div id="s11-stage" class="s11-stage">
+          <!-- Closed / Opening Envelope -->
+          <div id="s11-envelope" class="s11-envelope">
+            <div class="env-back"></div>
+            <div class="env-letter-peek"></div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <button id="s11-seal-btn" class="env-seal" type="button" aria-label="Open wax seal">
+              <span aria-hidden="true">&#9733;</span>
+            </button>
+          </div>
+          <p id="s11-env-hint" class="room-hint"></p>
+
+          <!-- Opened Lined Letter Card -->
+          <article id="s11-letter-card" class="s11-letter-card" aria-live="polite">
+            <p id="s11-salutation" class="letter-salutation script-text"></p>
+            <div id="s11-paragraphs" class="letter-paragraphs"></div>
+            <p id="s11-signoff" class="letter-signoff"></p>
+            <p id="s11-signature" class="letter-signature script-text"></p>
+          </article>
+
+          <!-- Voice Note Player (auto-hides if assets/voice.mp3 is missing) -->
+          <div id="s11-voice-player" class="voice-player">
+            <audio id="voice-audio" preload="metadata"></audio>
+            <button id="voice-play-btn" class="voice-play-btn" type="button" aria-label="Play voice note">
+              <svg class="vp-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="vp-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+              </svg>
+            </button>
+            <div class="voice-meta">
+              <span id="voice-label" class="voice-label"></span>
+              <div class="voice-wave" id="voice-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <span id="voice-countdown" class="voice-countdown">--:--</span>
+          </div>
+        </div>
+
+        <button id="s11-next-room" class="room-next-btn is-hidden" type="button"></button>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 12: ROOM 4 — PROMISES ==================== -->
+    <section id="scene-12" class="scene scene-12 room-scene" aria-label="Room 4: Promises">
+      <canvas id="s12-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div class="room-content s12-content">
+        <span id="s12-room-label" class="room-badge"></span>
+        <h2 id="s12-title" class="room-title playful-text"></h2>
+
+        <div id="s12-card" class="s12-card">
+          <ul id="s12-list" class="s12-list"></ul>
+          <div id="s12-stamp" class="s12-stamp" aria-hidden="true"></div>
+        </div>
+
+        <p id="s12-sealed-note" class="s12-sealed-note" aria-live="polite"></p>
+
+        <div class="s12-actions">
+          <button id="s12-seal-btn" class="room-next-btn" type="button" disabled></button>
+          <button id="s12-finish-btn" class="room-next-btn is-hidden" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL SCREEN ==================== -->
+    <section id="scene-final" class="scene scene-final" aria-label="Finale">
+      <canvas id="final-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="final-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
+      <div class="final-content">
+        <div class="final-heart" aria-hidden="true">&#9733;</div>
+        <h1 id="final-title" class="final-title script-text"></h1>
+        <p id="final-subtitle" class="final-subtitle"></p>
+        <p id="final-footer" class="final-footer"></p>
+        <button id="replay-btn" class="replay-btn" type="button"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Room progress dots (shown during Scenes 9-12) -->
+  <nav id="room-dots" class="room-dots is-hidden" aria-label="Museum rooms">
+    <button type="button" class="room-dot" data-target="scene-9" aria-label="Room 1"></button>
+    <button type="button" class="room-dot" data-target="scene-10" aria-label="Room 2"></button>
+    <button type="button" class="room-dot" data-target="scene-11" aria-label="Room 3"></button>
+    <button type="button" class="room-dot" data-target="scene-12" aria-label="Room 4"></button>
+  </nav>
+</body>
+</html>
