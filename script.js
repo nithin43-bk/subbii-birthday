@@ -1846,7 +1846,7 @@
     const nextPhotoBtn = $("#s9-next-photo");
     const nextRoomBtn = $("#s9-next-room");
 
-    const photos = CFG.PHOTOS || [];
+    const photos = CFG.SCRATCH_PHOTOS || CFG.PHOTOS || [];
     const revealedSet = new Set();
     let activeIdx = 0;
     let scratching = false;

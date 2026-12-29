@@ -38,6 +38,15 @@ window.CONFIG = {
     { src: "assets/photos/15.jpg", caption: "April night sparkles", position: "center 45%" },
   ],
 
+  // Exactly 5 exclusive photos for Room I (Unlocked Memories scratch page)
+  SCRATCH_PHOTOS: [
+    { src: "assets/photos/scratch-1.jpg", caption: "Chai break with the bestie", position: "center 35%" },
+    { src: "assets/photos/scratch-2.jpg", caption: "Cute cat mood on Thursday", position: "center 28%" },
+    { src: "assets/photos/scratch-3.jpg", caption: "Cool shades & butterfly tee", position: "center 26%" },
+    { src: "assets/photos/scratch-4.jpg", caption: "Best duo, always smiling", position: "center 25%" },
+    { src: "assets/photos/scratch-5.jpg", caption: "Sweetest smile in purple", position: "center 20%" },
+  ],
+
   // Accessibility / UI labels
   UI: {
     muteAria: "Toggle background music",
