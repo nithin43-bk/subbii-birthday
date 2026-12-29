@@ -86,11 +86,10 @@ button {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: perspective(1400px) translateZ(-70px) scale(0.975);
-  transform-style: preserve-3d;
+  transform: perspective(1400px) translateZ(-190px) rotateX(6deg) scale(0.91);
   transition:
     opacity var(--scene-fade) ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear var(--scene-fade);
   overflow: hidden;
 }
@@ -99,10 +98,10 @@ button {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: perspective(1400px) translateZ(0) scale(1);
+  transform: perspective(1400px) translateZ(0) rotateX(0deg) scale(1);
   transition:
     opacity var(--scene-fade) ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
 
@@ -839,6 +838,84 @@ button {
   18% { opacity: 1; transform: translateX(-50%) scaleY(1.02) scaleX(1.04); }
   62% { opacity: 0.72; transform: translateX(-50%) scaleY(1.26) scaleX(1.32); }
   100% { opacity: 0; transform: translateX(-50%) scaleY(1.42) scaleX(1.52); }
+}
+
+/* Expanding 3D golden energy shockwave across the floor on open */
+.s4-shockwave {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  width: var(--box);
+  height: var(--box);
+  transform: translateX(-50%) rotateX(74deg) scale(0.4);
+  border-radius: 50%;
+  border: 4px solid rgba(255, 224, 137, 0.95);
+  box-shadow: 0 0 38px rgba(255, 200, 92, 0.85), inset 0 0 28px rgba(232, 62, 114, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.s4-gift-btn.is-opening .s4-shockwave {
+  animation: shockwave3D 1.35s cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+}
+
+@keyframes shockwave3D {
+  0% { opacity: 0; transform: translateX(-50%) rotateX(74deg) scale(0.35); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) rotateX(74deg) scale(3.2); }
+}
+
+/* Counter-rotating 3D golden orbital rings around the hovering cube */
+.box-orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--box) * 1.62);
+  height: calc(var(--box) * 1.62);
+  margin-left: calc(var(--box) * -0.81);
+  margin-top: calc(var(--box) * -0.81);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 137, 0.48);
+  box-shadow: 0 0 22px rgba(255, 214, 108, 0.32), inset 0 0 18px rgba(232, 62, 114, 0.18);
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.box-orbit-ring::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: #fffbe6;
+  box-shadow: 0 0 14px #ffe089, 0 0 24px #ff6fa5;
+}
+
+.bor-1 {
+  animation: orbitRingA 7.5s linear infinite;
+}
+
+.bor-2 {
+  width: calc(var(--box) * 1.82);
+  height: calc(var(--box) * 1.82);
+  margin-left: calc(var(--box) * -0.91);
+  margin-top: calc(var(--box) * -0.91);
+  border-color: rgba(255, 138, 176, 0.42);
+  animation: orbitRingB 10s linear infinite;
+}
+
+@keyframes orbitRingA {
+  from { transform: rotateX(70deg) rotateY(16deg) rotateZ(0deg); }
+  to { transform: rotateX(70deg) rotateY(16deg) rotateZ(360deg); }
+}
+
+@keyframes orbitRingB {
+  from { transform: rotateX(62deg) rotateY(-24deg) rotateZ(360deg); }
+  to { transform: rotateX(62deg) rotateY(-24deg) rotateZ(0deg); }
 }
 
 .gift-3d-stage {
@@ -2779,8 +2856,8 @@ button {
 
 .polaroid:hover {
   z-index: 8;
-  transform: perspective(900px) translateY(-10px) translateZ(34px) scale(1.06) rotateX(5deg) rotateY(0deg) rotateZ(0deg);
-  box-shadow: 0 26px 46px rgba(61, 12, 36, 0.28);
+  transform: perspective(860px) translateY(-12px) translateZ(42px) scale(1.07) rotateX(var(--py, 5deg)) rotateY(var(--px, 0deg)) rotateZ(0deg);
+  box-shadow: 0 30px 56px rgba(61, 12, 36, 0.34), 0 0 26px rgba(255, 214, 108, 0.28);
 }
 
 .s9-gallery-row {
@@ -2850,6 +2927,77 @@ button {
   z-index: 1;
 }
 
+/* Volumetric downward museum spotlight cone */
+.s13-spotlight {
+  position: absolute;
+  top: -12%;
+  left: 50%;
+  width: min(86vw, 760px);
+  height: 112%;
+  transform: translateX(-50%);
+  background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(255, 232, 160, 0.16) 14deg, rgba(255, 248, 220, 0.22) 20deg, rgba(232, 62, 114, 0.1) 28deg, transparent 42deg);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 2;
+  animation: spotPulse 5.2s ease-in-out infinite alternate;
+}
+
+@keyframes spotPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* Double counter-rotating 3D hologram Saturn rings around Old Memories carousel */
+.s13-halo-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--ring-r) * 2.24);
+  height: calc(var(--ring-r) * 2.24);
+  margin-left: calc(var(--ring-r) * -1.12);
+  margin-top: calc(var(--ring-r) * -1.12);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 137, 0.36);
+  box-shadow: 0 0 32px rgba(255, 214, 108, 0.22), inset 0 0 26px rgba(232, 62, 114, 0.14);
+  pointer-events: none;
+}
+
+.s13-halo-ring::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #fffdf0;
+  box-shadow: 0 0 18px #ffe089, 0 0 32px #ff6fa5;
+}
+
+.hr-1 {
+  animation: s13OrbitA 18s linear infinite;
+}
+
+.hr-2 {
+  width: calc(var(--ring-r) * 2.48);
+  height: calc(var(--ring-r) * 2.48);
+  margin-left: calc(var(--ring-r) * -1.24);
+  margin-top: calc(var(--ring-r) * -1.24);
+  border-color: rgba(255, 111, 165, 0.32);
+  animation: s13OrbitB 24s linear infinite;
+}
+
+@keyframes s13OrbitA {
+  from { transform: rotateX(78deg) rotateY(10deg) rotateZ(0deg); }
+  to { transform: rotateX(78deg) rotateY(10deg) rotateZ(360deg); }
+}
+
+@keyframes s13OrbitB {
+  from { transform: rotateX(74deg) rotateY(-14deg) rotateZ(360deg); }
+  to { transform: rotateX(74deg) rotateY(-14deg) rotateZ(0deg); }
+}
+
 .s13-header {
   position: relative;
   z-index: 12;
@@ -2889,7 +3037,7 @@ button {
   perspective: 1450px;
   perspective-origin: 50% 42%;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 .s13-viewport:active {
@@ -2917,7 +3065,7 @@ button {
   width: var(--card-w);
   height: var(--card-h);
   transform-style: preserve-3d;
-  transform: rotateX(-5deg) rotateY(var(--s13-rot, 0deg));
+  transform: rotateX(var(--s13-tilt-x, -5deg)) rotateY(var(--s13-rot, 0deg));
   will-change: transform;
 }
 
@@ -2927,17 +3075,17 @@ button {
   border: 2px solid rgba(245, 214, 138, 0.72);
   border-radius: 14px;
   padding: 6px;
-  background: linear-gradient(150deg, rgba(255, 232, 160, 0.48), rgba(61, 12, 36, 0.92) 45%, rgba(224, 168, 58, 0.42));
+  background: linear-gradient(150deg, rgba(255, 232, 160, 0.56), rgba(61, 12, 36, 0.94) 45%, rgba(224, 168, 58, 0.5));
   box-shadow:
     0 20px 44px rgba(0, 0, 0, 0.62),
-    0 0 22px rgba(245, 198, 86, 0.2);
-  transform: rotateY(var(--a, 0deg)) translateZ(var(--ring-r));
+    0 0 22px rgba(245, 198, 86, 0.22);
+  transform: rotateY(var(--a, 0deg)) translateZ(var(--ring-r)) translateY(var(--fy, 0px)) scale(var(--fs, 1));
   transform-style: preserve-3d;
   cursor: pointer;
   transition: filter 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
   backface-visibility: visible;
   overflow: hidden;
-  -webkit-box-reflect: below 14px linear-gradient(transparent 62%, rgba(255, 232, 180, 0.18));
+  -webkit-box-reflect: below 14px linear-gradient(transparent 62%, rgba(255, 232, 180, 0.22));
 }
 
 .s13-card img {
@@ -3159,6 +3307,47 @@ button {
   pointer-events: none;
 }
 
+/* Sweeping 3D cinema theater spotlight beams */
+.s14-beam {
+  position: fixed;
+  top: -10%;
+  width: 48vw;
+  height: 120vh;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(22px);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.scene-14.is-active .s14-beam {
+  opacity: 0.42;
+}
+
+.s14-beam.b-left {
+  left: -12%;
+  background: conic-gradient(from 135deg at 0% 0%, transparent 0deg, rgba(255, 224, 137, 0.38) 12deg, transparent 26deg);
+  transform-origin: 0% 0%;
+  animation: beamSweepL 8s ease-in-out infinite alternate;
+}
+
+.s14-beam.b-right {
+  right: -12%;
+  background: conic-gradient(from 200deg at 100% 0%, transparent 0deg, rgba(232, 62, 114, 0.38) 12deg, transparent 26deg);
+  transform-origin: 100% 0%;
+  animation: beamSweepR 9.5s ease-in-out infinite alternate;
+}
+
+@keyframes beamSweepL {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+
+@keyframes beamSweepR {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(-12deg); }
+}
+
 .s14-content {
   position: relative;
   z-index: 5;
@@ -3264,7 +3453,8 @@ button {
     0 28px 64px rgba(0, 0, 0, 0.78),
     0 0 36px rgba(245, 198, 86, 0.26);
   transform-style: preserve-3d;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transform: perspective(1100px) rotateX(var(--vid-rx, 0deg)) rotateY(var(--vid-ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
 
 .s14-screen.is-switching {

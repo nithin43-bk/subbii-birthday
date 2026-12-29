@@ -452,7 +452,7 @@
     container.innerHTML = "";
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    const count = isSmallScreen() ? 24 : 42;
+    const count = isSmallScreen() ? 30 : 52;
 
     for (let i = 0; i < count; i++) {
       const species = BUTTERFLY_SPECIES[i % BUTTERFLY_SPECIES.length];
@@ -1759,6 +1759,21 @@
 
         card.appendChild(frame);
         card.appendChild(cap);
+
+        // Live per-card 3D cursor tilt
+        card.addEventListener("pointermove", (e) => {
+          if (prefersReducedMotion) return;
+          const r = card.getBoundingClientRect();
+          const px = ((e.clientX - r.left) / r.width - 0.5) * 20;
+          const py = -((e.clientY - r.top) / r.height - 0.5) * 18;
+          card.style.setProperty("--px", `${px.toFixed(1)}deg`);
+          card.style.setProperty("--py", `${py.toFixed(1)}deg`);
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--px", "0deg");
+          card.style.setProperty("--py", "0deg");
+        });
+
         grid.appendChild(card);
       });
     }
@@ -2502,10 +2517,14 @@
     const stepDeg = 360 / total;
     let angle = 0;
     let targetAngle = 0;
+    let tiltX = -5;
+    let targetTiltX = -5;
     let autoSpin = true;
     let dragging = false;
     let dragStartX = 0;
+    let dragStartY = 0;
     let dragStartAngle = 0;
+    let dragStartTilt = -5;
     let dragMoved = false;
     let rafId = null;
     let dustRafId = null;
@@ -2575,10 +2594,24 @@
     function animateCarousel(token) {
       if (token !== transitionToken) return;
       if (autoSpin && !dragging && !prefersReducedMotion) {
-        targetAngle -= 0.14;
+        targetAngle -= 0.16;
       }
       angle += (targetAngle - angle) * 0.085;
+      tiltX += (targetTiltX - tiltX) * 0.09;
       ring.style.setProperty("--s13-rot", `${angle.toFixed(3)}deg`);
+      ring.style.setProperty("--s13-tilt-x", `${tiltX.toFixed(2)}deg`);
+
+      // Dynamic 3D floating wave & proximity scale per card
+      const nowRad = performance.now() * 0.0018;
+      cards.forEach((c, i) => {
+        const cardAng = ((i * stepDeg + angle) * Math.PI) / 180;
+        const frontFactor = Math.max(0, Math.cos(cardAng)); // 1 in front, 0 at sides/back
+        const fy = prefersReducedMotion ? 0 : Math.sin(nowRad + i * 0.65) * 9;
+        const fs = 0.92 + frontFactor * 0.18;
+        c.style.setProperty("--fy", `${fy.toFixed(1)}px`);
+        c.style.setProperty("--fs", `${fs.toFixed(3)}`);
+      });
+
       updateActiveCard();
       rafId = requestAnimationFrame(() => animateCarousel(token));
     }
@@ -2586,24 +2619,53 @@
     function startDust(token) {
       if (prefersReducedMotion) return;
       const { ctx, w, h } = scaleCanvas(dustCanvas);
-      const count = isSmallScreen() ? 28 : 54;
-      const motes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2.4,
-        vy: -0.18 - Math.random() * 0.36,
-        phase: Math.random() * Math.PI * 2,
+      const count = isSmallScreen() ? 55 : 110;
+      const cx = w / 2;
+      const cy = h / 2;
+      const fov = 340;
+      // True 3D perspective starfield flying gently out of the vanishing point!
+      const stars3d = Array.from({ length: count }, () => ({
+        x: (Math.random() - 0.5) * w * 2.2,
+        y: (Math.random() - 0.5) * h * 2.2,
+        z: Math.random() * fov + 20,
+        pz: fov,
+        isRose: Math.random() > 0.72,
       }));
-      function frame(now) {
+      function frame() {
         if (token !== transitionToken) return;
         ctx.clearRect(0, 0, w, h);
-        for (const m of motes) {
-          m.y += m.vy;
-          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
-          const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(now * 0.0024 + m.phase));
-          ctx.fillStyle = `rgba(255, 224, 137, ${a.toFixed(2)})`;
+        for (const s of stars3d) {
+          s.pz = s.z;
+          s.z -= 1.55;
+          if (s.z <= 8) {
+            s.x = (Math.random() - 0.5) * w * 2.2;
+            s.y = (Math.random() - 0.5) * h * 2.2;
+            s.z = fov;
+            s.pz = fov;
+          }
+          const scale = fov / s.z;
+          const pScale = fov / s.pz;
+          const sx = cx + s.x * scale;
+          const sy = cy + s.y * scale;
+          const px = cx + s.x * pScale;
+          const py = cy + s.y * pScale;
+          const alpha = Math.min(0.9, (1 - s.z / fov) * 1.15);
+          const radius = Math.max(0.7, (1 - s.z / fov) * 2.9);
+
+          ctx.strokeStyle = s.isRose
+            ? `rgba(255, 138, 184, ${(alpha * 0.55).toFixed(2)})`
+            : `rgba(255, 226, 145, ${(alpha * 0.65).toFixed(2)})`;
+          ctx.lineWidth = radius * 0.85;
           ctx.beginPath();
-          ctx.arc(m.x + Math.sin(now * 0.001 + m.phase) * 10, m.y, m.r, 0, Math.PI * 2);
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+
+          ctx.fillStyle = s.isRose
+            ? `rgba(255, 210, 232, ${alpha.toFixed(2)})`
+            : `rgba(255, 245, 200, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
           ctx.fill();
         }
         dustRafId = requestAnimationFrame(frame);
@@ -2616,14 +2678,18 @@
       dragMoved = false;
       autoSpin = false;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
       dragStartAngle = targetAngle;
+      dragStartTilt = targetTiltX;
       viewport.setPointerCapture?.(e.pointerId);
     });
     viewport.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 6) dragMoved = true;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) dragMoved = true;
       targetAngle = dragStartAngle + dx * 0.36;
+      targetTiltX = Math.max(-20, Math.min(10, dragStartTilt - dy * 0.08));
     });
     const endDrag = (e) => {
       if (!dragging) return;
@@ -2654,6 +2720,8 @@
       closeLightbox();
       angle = 0;
       targetAngle = 0;
+      tiltX = -5;
+      targetTiltX = -5;
       autoSpin = true;
       animateCarousel(token);
       startDust(token);
@@ -2746,6 +2814,8 @@
 
     video.addEventListener("play", () => {
       AudioCtrl.pauseForVideo();
+      screen.style.setProperty("--vid-rx", "0deg");
+      screen.style.setProperty("--vid-ry", "0deg");
       playOverlay.classList.add("is-hidden");
       eq.classList.add("is-playing");
     });
@@ -2774,7 +2844,24 @@
 
     buildReels();
 
+    // Subtle interactive 3D cinema screen tilt on hover/pointer
+    const theaterWrap = screen.parentElement;
+    theaterWrap?.addEventListener("pointermove", (e) => {
+      if (!video.paused || prefersReducedMotion) return;
+      const r = screen.getBoundingClientRect();
+      const ry = Math.max(-8, Math.min(8, ((e.clientX - (r.left + r.width / 2)) / r.width) * 16));
+      const rx = Math.max(-6, Math.min(6, -((e.clientY - (r.top + r.height / 2)) / r.height) * 12));
+      screen.style.setProperty("--vid-rx", `${rx.toFixed(2)}deg`);
+      screen.style.setProperty("--vid-ry", `${ry.toFixed(2)}deg`);
+    });
+    theaterWrap?.addEventListener("pointerleave", () => {
+      screen.style.setProperty("--vid-rx", "0deg");
+      screen.style.setProperty("--vid-ry", "0deg");
+    });
+
     sceneHooks["scene-14"] = () => {
+      screen.style.setProperty("--vid-rx", "0deg");
+      screen.style.setProperty("--vid-ry", "0deg");
       loadVideo(0, false);
     };
 
