@@ -263,93 +263,42 @@
         <button id="s4-gift-btn" class="s4-gift-btn" type="button" aria-label="Open gift box">
           <div class="s4-gift-glow" aria-hidden="true"></div>
           <div class="s4-magic-beam" aria-hidden="true"></div>
-          <svg class="s4-gift-svg" viewBox="0 0 260 250" role="img" aria-label="Pink hand-drawn gift box">
-            <defs>
-              <linearGradient id="giftBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ff8ab0" />
-                <stop offset="55%" stop-color="#e83e72" />
-                <stop offset="100%" stop-color="#c2185b" />
-              </linearGradient>
-              <linearGradient id="giftLidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffa4c2" />
-                <stop offset="100%" stop-color="#e83e72" />
-              </linearGradient>
-              <linearGradient id="giftRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffe089" />
-                <stop offset="55%" stop-color="#e0a83a" />
-                <stop offset="100%" stop-color="#b9801c" />
-              </linearGradient>
-            </defs>
+          <div class="s4-floor-shadow" aria-hidden="true"></div>
 
-            <!-- Ground shadow -->
-            <ellipse cx="130" cy="222" rx="84" ry="13" fill="#3d0c24" fill-opacity="0.14" />
+          <!-- Real CSS 3D Luxury Gift Box Cube -->
+          <div class="gift-3d-stage" aria-hidden="true">
+            <div class="gift-3d">
+              <!-- Box Base (5 faces + glowing inner core) -->
+              <div class="gift-face gift-front"><span class="g-ribbon-v"></span><span class="g-heart"></span></div>
+              <div class="gift-face gift-back"><span class="g-ribbon-v"></span></div>
+              <div class="gift-face gift-right"><span class="g-ribbon-v"></span><span class="g-heart"></span></div>
+              <div class="gift-face gift-left"><span class="g-ribbon-v"></span><span class="g-heart"></span></div>
+              <div class="gift-face gift-bottom"></div>
+              <div class="gift-face gift-inner-floor"></div>
 
-            <!-- Box Base -->
-            <g class="gift-base">
-              <path
-                d="M52 114 C50 112, 206 111, 208 114 C211 142, 208 190, 205 212 C180 218, 76 218, 55 212 C50 190, 49 144, 52 114 Z"
-                fill="url(#giftBoxGrad)"
-                stroke="#3d0c24"
-                stroke-width="3.4"
-                stroke-linejoin="round"
-              />
-              <!-- Cute sketchy shading lines -->
-              <path d="M62 128 L61 202" stroke="#ffd2e2" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" />
-              <path d="M196 130 L195 204" stroke="#8a0d3d" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round" />
-              <!-- Vertical gold ribbon -->
-              <path
-                d="M114 114 C114 146, 115 182, 114 215 L146 215 C147 182, 146 146, 146 114 Z"
-                fill="url(#giftRibbon)"
-                stroke="#3d0c24"
-                stroke-width="3"
-                stroke-linejoin="round"
-              />
-              <!-- Subtle polka hearts on box -->
-              <path d="M84 162 C80 157 73 160 75 166 C77 171 84 175 84 175 C84 175 91 171 93 166 C95 160 88 157 84 162 Z" fill="#ffd9e6" fill-opacity="0.55" />
-              <path d="M175 178 C172 174 167 176 168 181 C170 185 175 188 175 188 C175 188 180 185 182 181 C183 176 178 174 175 178 Z" fill="#ffd9e6" fill-opacity="0.55" />
-            </g>
-
-            <!-- Box Lid (animates upward on tap) -->
-            <g id="s4-gift-lid" class="gift-lid">
-              <!-- Bow loops -->
-              <path
-                d="M128 84 C112 52, 72 44, 68 68 C65 86, 98 92, 126 88 Z"
-                fill="url(#giftRibbon)"
-                stroke="#3d0c24"
-                stroke-width="3.2"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M132 84 C148 52, 188 44, 192 68 C195 86, 162 92, 134 88 Z"
-                fill="url(#giftRibbon)"
-                stroke="#3d0c24"
-                stroke-width="3.2"
-                stroke-linejoin="round"
-              />
-              <path d="M84 68 C94 64, 108 70, 118 80" fill="none" stroke="#fff3c7" stroke-width="2.5" stroke-linecap="round" />
-              <path d="M176 68 C166 64, 152 70, 142 80" fill="none" stroke="#fff3c7" stroke-width="2.5" stroke-linecap="round" />
-              <!-- Bow knot -->
-              <ellipse cx="130" cy="84" rx="14" ry="11" fill="#ffe28c" stroke="#3d0c24" stroke-width="3.2" />
-              <!-- Lid rectangle -->
-              <path
-                d="M40 88 C38 86, 222 85, 220 88 C223 99, 222 114, 218 122 C192 127, 68 127, 42 122 C38 113, 38 99, 40 88 Z"
-                fill="url(#giftLidGrad)"
-                stroke="#3d0c24"
-                stroke-width="3.4"
-                stroke-linejoin="round"
-              />
-              <!-- Lid ribbon band -->
-              <path
-                d="M111 87 L149 87 L148 124 L112 124 Z"
-                fill="url(#giftRibbon)"
-                stroke="#3d0c24"
-                stroke-width="3"
-                stroke-linejoin="round"
-              />
-              <!-- Glossy rim -->
-              <path d="M52 96 L98 95" stroke="#ffd8e5" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" />
-            </g>
-          </svg>
+              <!-- Real 3D Hinged Lid (flips backward on back edge!) -->
+              <div class="lid-hinge">
+                <div class="lid-top">
+                  <span class="g-ribbon-v"></span>
+                  <span class="g-ribbon-h"></span>
+                  <!-- 3D Satin Bow -->
+                  <div class="bow-3d">
+                    <span class="bow-loop bl-1"></span>
+                    <span class="bow-loop bl-2"></span>
+                    <span class="bow-loop bl-3"></span>
+                    <span class="bow-loop bl-4"></span>
+                    <span class="bow-tail bt-1"></span>
+                    <span class="bow-tail bt-2"></span>
+                    <span class="bow-knot"></span>
+                  </div>
+                </div>
+                <div class="lid-skirt lid-front"><span class="g-ribbon-v"></span></div>
+                <div class="lid-skirt lid-back"><span class="g-ribbon-v"></span></div>
+                <div class="lid-skirt lid-left"><span class="g-ribbon-v"></span></div>
+                <div class="lid-skirt lid-right"><span class="g-ribbon-v"></span></div>
+              </div>
+            </div>
+          </div>
         </button>
 
         <p id="s4-prompt" class="s4-prompt playful-text"></p>

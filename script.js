@@ -276,66 +276,144 @@
     return wrap;
   }
 
-  /* ---------- 3D Butterfly Engine (CSS 3D flapping wings + Web Animations) ---------- */
-  const BUTTERFLY_THEMES = [
-    { top: "#ff5c96", mid: "#ff9cc2", tip: "#ffd9e8", rim: "#8a1142", glow: "rgba(255, 92, 150, 0.72)" },
-    { top: "#f5b83d", mid: "#ffe184", tip: "#fff7d1", rim: "#8a5a08", glow: "rgba(245, 184, 61, 0.74)" },
-    { top: "#b57cff", mid: "#dec2ff", tip: "#f7edff", rim: "#4d1f8a", glow: "rgba(181, 124, 255, 0.7)" },
-    { top: "#ff8c66", mid: "#ffc1a6", tip: "#ffece0", rim: "#963414", glow: "rgba(255, 140, 102, 0.7)" },
-    { top: "#5cc8ff", mid: "#b3e8ff", tip: "#edfaff", rim: "#125c85", glow: "rgba(92, 200, 255, 0.68)" },
-    { top: "#e83e72", mid: "#ff8ab0", tip: "#ffe089", rim: "#6b0d31", glow: "rgba(255, 170, 120, 0.72)" },
+  /* ---------- Realistic 3D Butterfly Engine (anatomical SVG wings + 3D depth) ---------- */
+  const BUTTERFLY_SPECIES = [
+    {
+      name: "morpho",
+      tail: false,
+      c1: "#d6f8ff", c2: "#00c8ff", c3: "#0a4fb8", border: "#0c111e", vein: "#0a1730",
+      spot: "#f2fbff", eye: "#7ee8ff", glow: "rgba(0, 200, 255, 0.42)",
+    },
+    {
+      name: "monarch",
+      tail: false,
+      c1: "#ffd466", c2: "#ff8c14", c3: "#d94a0a", border: "#15100f", vein: "#18100d",
+      spot: "#fff8eb", eye: "#ffe8ad", glow: "rgba(255, 148, 36, 0.36)",
+    },
+    {
+      name: "swallowtail",
+      tail: true,
+      c1: "#fff6bd", c2: "#f5c230", c3: "#d1880a", border: "#1b140d", vein: "#2a1a0d",
+      spot: "#fff7dc", eye: "#e84a70", glow: "rgba(245, 202, 70, 0.38)",
+    },
+    {
+      name: "rose",
+      tail: true,
+      c1: "#ffe2ee", c2: "#ff669c", c3: "#bd185a", border: "#240a18", vein: "#360c22",
+      spot: "#fff6fa", eye: "#ffe089", glow: "rgba(255, 102, 156, 0.42)",
+    },
+    {
+      name: "amethyst",
+      tail: false,
+      c1: "#f3e5ff", c2: "#b066ff", c3: "#5c20b8", border: "#180d28", vein: "#25103d",
+      spot: "#fbf5ff", eye: "#ffd97d", glow: "rgba(176, 102, 255, 0.4)",
+    },
+    {
+      name: "pearl",
+      tail: true,
+      c1: "#ffffff", c2: "#f9e3ee", c3: "#e5a6c2", border: "#2f2228", vein: "#523a44",
+      spot: "#ffffff", eye: "#f6c959", glow: "rgba(255, 240, 248, 0.48)",
+    },
   ];
 
   let bflyUid = 0;
 
-  function makeWingSvg(theme, mirror) {
-    const id = `bfg_${++bflyUid}`;
-    const transform = mirror ? ' transform="translate(50 0) scale(-1 1)"' : "";
+  function makeWingSvg(sp, mirror) {
+    const uid = ++bflyUid;
+    const gId = `bfg_${uid}`;
+    const sId = `bfs_${uid}`;
+    const transform = mirror ? ' transform="translate(60 0) scale(-1 1)"' : "";
+    const hindPath = sp.tail
+      ? "M3 46 C14 46, 30 50, 39 60 C43 65, 41 72, 36 75 C32 78, 30 84, 32 91 C32.5 93.5, 28.5 95, 27 92 C25 87, 25 82, 22 80 C16 83, 9 80, 5 72 C2 64, 2 55, 3 46 Z"
+      : "M3 46 C14 46, 31 50, 38 60 C43 67, 40 77, 32 82 C24 87, 13 85, 7 77 C2 70, 2 58, 3 46 Z";
+
     return `
-      <svg viewBox="0 0 50 88" aria-hidden="true">
+      <svg viewBox="0 0 60 98" aria-hidden="true">
         <defs>
-          <linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${theme.tip}" stop-opacity="0.96"/>
-            <stop offset="48%" stop-color="${theme.mid}" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="${theme.top}" stop-opacity="0.95"/>
+          <radialGradient id="${gId}" cx="22%" cy="46%" r="86%">
+            <stop offset="0%" stop-color="${sp.c1}" stop-opacity="0.98"/>
+            <stop offset="46%" stop-color="${sp.c2}" stop-opacity="0.96"/>
+            <stop offset="86%" stop-color="${sp.c3}" stop-opacity="0.97"/>
+            <stop offset="100%" stop-color="${sp.border}" stop-opacity="0.98"/>
+          </radialGradient>
+          <linearGradient id="${sId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/>
+            <stop offset="42%" stop-color="#ffffff" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
           </linearGradient>
         </defs>
         <g${transform}>
-          <!-- Forewing -->
-          <path d="M2 42 C6 18, 22 4, 42 10 C49 12, 48 26, 39 36 C30 45, 16 46, 2 44 Z"
-                fill="url(#${id})" stroke="${theme.rim}" stroke-width="1.35" stroke-opacity="0.62"/>
-          <!-- Hindwing -->
-          <path d="M2 45 C14 45, 29 48, 33 60 C36 70, 27 81, 16 80 C7 79, 2 64, 2 45 Z"
-                fill="url(#${id})" stroke="${theme.rim}" stroke-width="1.3" stroke-opacity="0.58"/>
-          <!-- Delicate veins -->
-          <path d="M4 42 Q20 26 37 16 M4 43 Q21 36 33 34 M4 47 Q17 58 24 72"
-                fill="none" stroke="${theme.rim}" stroke-opacity="0.32" stroke-width="1" stroke-linecap="round"/>
-          <!-- Shimmer spots -->
-          <circle cx="35" cy="18" r="2.2" fill="#fffdf6" fill-opacity="0.88"/>
-          <circle cx="40" cy="25" r="1.5" fill="#fffdf6" fill-opacity="0.78"/>
-          <circle cx="24" cy="66" r="2" fill="#fffdf6" fill-opacity="0.75"/>
-          <circle cx="15" cy="72" r="1.3" fill="#fffdf6" fill-opacity="0.68"/>
+          <!-- Realistic scalloped Hindwing (behind forewing) -->
+          <path d="${hindPath}" fill="url(#${gId})" stroke="${sp.border}" stroke-width="2.1" stroke-linejoin="round"/>
+          <!-- Realistic arched Forewing with scalloped apex -->
+          <path d="M3 42 C5 22, 19 7, 38 5 C49 4, 57 9, 55 18 C54 25, 49 32, 46 37 C43 42, 34 46, 22 46 C12 46, 6 45, 3 44 Z"
+                fill="url(#${gId})" stroke="${sp.border}" stroke-width="2.2" stroke-linejoin="round"/>
+
+          <!-- Iridescent satin wing sheen -->
+          <path d="M5 41 C9 23, 21 10, 38 8 C46 7, 51 11, 49 17 C45 27, 29 41, 5 41 Z"
+                fill="url(#${sId})"/>
+
+          <!-- Velvety dark outer margins -->
+          <path d="M38 5 C49 4, 57 9, 55 18 C54 25, 49 32, 46 37 C44 33, 47 26, 48 18 C49 11, 45 8, 37 8 Z"
+                fill="${sp.border}" fill-opacity="0.88"/>
+
+          <!-- Authentic butterfly discal cell & branching venation -->
+          <g fill="none" stroke="${sp.vein}" stroke-linecap="round" stroke-opacity="0.72">
+            <!-- Forewing discal cell + radials -->
+            <path d="M4 42 C12 31, 22 22, 31 19 C32 24, 29 31, 22 36 C15 41, 8 43, 4 42" stroke-width="1.35"/>
+            <path d="M24 23 L46 9 M31 19 L53 13 M31 24 L52 21 M29 29 L48 29 M24 35 L43 37 M16 40 L34 43" stroke-width="1.15"/>
+            <!-- Hindwing cell + radiating veins -->
+            <path d="M5 47 C13 54, 19 61, 18 67" stroke-width="1.25"/>
+            <path d="M12 52 L36 58 M16 58 L39 67 M18 64 L34 75 M15 68 L26 81 M10 66 L14 79" stroke-width="1.05"/>
+          </g>
+
+          <!-- Delicate marginal white lace spots (forewing) -->
+          <g fill="${sp.spot}" fill-opacity="0.92">
+            <circle cx="48" cy="9" r="1.45"/>
+            <circle cx="52.5" cy="14" r="1.6"/>
+            <circle cx="52" cy="20" r="1.35"/>
+            <circle cx="49" cy="26" r="1.3"/>
+            <circle cx="46" cy="31.5" r="1.15"/>
+            <circle cx="43.5" cy="12" r="1.15"/>
+            <circle cx="47.5" cy="16.8" r="1.1"/>
+          </g>
+
+          <!-- Hindwing eyespot / accent mark -->
+          <circle cx="24" cy="70" r="3.4" fill="${sp.border}" fill-opacity="0.72"/>
+          <circle cx="24" cy="70" r="2.1" fill="${sp.eye}" fill-opacity="0.92"/>
+          <circle cx="23.2" cy="69.1" r="0.85" fill="#ffffff" fill-opacity="0.95"/>
+
+          <!-- Hindwing marginal pearls -->
+          <g fill="${sp.spot}" fill-opacity="0.86">
+            <circle cx="35.5" cy="61" r="1.2"/>
+            <circle cx="36.5" cy="68" r="1.3"/>
+            <circle cx="32" cy="74.5" r="1.15"/>
+            <circle cx="15" cy="78" r="1.25"/>
+          </g>
         </g>
       </svg>`;
   }
 
-  function createButterflyEl(size, theme, flapSec) {
+  function createButterflyEl(size, species, flapSec, blurPx = 0) {
     const el = document.createElement("div");
     el.className = "bfly";
     el.style.setProperty("--b-size", `${size}px`);
     el.style.setProperty("--b-flap", `${flapSec}s`);
-    el.style.setProperty("--b-glow", theme.glow);
+    el.style.setProperty("--b-glow", species.glow);
+    if (blurPx > 0) {
+      el.style.setProperty("--b-blur", `blur(${blurPx.toFixed(1)}px)`);
+    }
 
     const inner = document.createElement("div");
     inner.className = "bfly-inner";
 
     const left = document.createElement("div");
     left.className = "bfly-wing left";
-    left.innerHTML = makeWingSvg(theme, true);
+    left.innerHTML = makeWingSvg(species, true);
 
     const right = document.createElement("div");
     right.className = "bfly-wing right";
-    right.innerHTML = makeWingSvg(theme, false);
+    right.innerHTML = makeWingSvg(species, false);
 
     const body = document.createElement("div");
     body.className = "bfly-body";
@@ -352,55 +430,63 @@
     container.innerHTML = "";
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    const count = isSmallScreen() ? 22 : 36;
+    const count = isSmallScreen() ? 24 : 42;
 
     for (let i = 0; i < count; i++) {
-      const theme = BUTTERFLY_THEMES[i % BUTTERFLY_THEMES.length];
-      const size = (isSmallScreen() ? 26 : 30) + Math.random() * (isSmallScreen() ? 22 : 34);
-      const flapSec = 0.14 + Math.random() * 0.12;
-      const el = createButterflyEl(size, theme, flapSec);
+      const species = BUTTERFLY_SPECIES[i % BUTTERFLY_SPECIES.length];
+      // Depth-of-field tiers: far (blurred), mid (crisp), near (hero close-up!)
+      const tier = i % 4 === 0 ? "near" : i % 4 === 3 ? "far" : "mid";
+      const baseSize = isSmallScreen()
+        ? tier === "near" ? 56 : tier === "far" ? 28 : 40
+        : tier === "near" ? 72 : tier === "far" ? 32 : 50;
+      const size = baseSize + Math.random() * 14;
+      const blurPx = tier === "far" ? 1.2 : 0;
+      const flapSec = 0.28 + Math.random() * 0.2;
+      const el = createButterflyEl(size, species, flapSec, blurPx);
       container.appendChild(el);
 
-      // Spread mostly upward & outward like a magical release from the box
-      const angle = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
-      const spread = (Math.min(w, h) * (0.45 + Math.random() * 0.72));
-      const tx1 = ox + Math.cos(angle) * spread * 0.34 + (Math.random() - 0.5) * 60;
-      const ty1 = oy + Math.sin(angle) * spread * 0.38 - 40;
-      const tx2 = ox + Math.cos(angle) * spread * 0.78 + (Math.random() - 0.5) * 140;
-      const ty2 = oy + Math.sin(angle) * spread * 0.82 - 80 - Math.random() * 80;
-      const tx3 = tx2 + (Math.random() - 0.5) * 200;
-      const ty3 = Math.min(ty2 - 90 - Math.random() * 140, -120);
+      // Erupt upward & outward from inside the open 3D gift box
+      const angle = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+      const spread = Math.min(w, h) * (tier === "near" ? 0.82 : tier === "far" ? 0.56 : 0.72) * (0.65 + Math.random() * 0.5);
+      const wave = (Math.random() - 0.5) * 90;
 
-      const zMid = 60 + Math.random() * 220;
-      const zEnd = -120 + Math.random() * 340;
-      const bank = (Math.cos(angle) >= 0 ? 1 : -1) * (18 + Math.random() * 28);
-      const delay = i * 28 + Math.random() * 140;
-      const duration = 2000 + Math.random() * 1500;
+      const tx1 = ox + Math.cos(angle) * spread * 0.3 + wave * 0.4;
+      const ty1 = oy + Math.sin(angle) * spread * 0.42 - 70;
+      const tx2 = ox + Math.cos(angle) * spread * 0.74 + wave;
+      const ty2 = oy + Math.sin(angle) * spread * 0.84 - 110 - Math.random() * 60;
+      const tx3 = tx2 + (Math.random() - 0.5) * 240;
+      const ty3 = Math.min(ty2 - 120 - Math.random() * 160, -140);
+
+      const zMid = tier === "near" ? 240 : tier === "far" ? -160 : 40 + Math.random() * 120;
+      const zEnd = tier === "near" ? 320 : tier === "far" ? -240 : 20;
+      const bank = (Math.cos(angle) >= 0 ? 1 : -1) * (16 + Math.random() * 26);
+      const delay = i * 32 + Math.random() * 180;
+      const duration = 2300 + Math.random() * 1600;
 
       el.animate(
         [
           {
-            transform: `translate3d(${ox}px, ${oy}px, -40px) rotateX(24deg) rotateZ(${(Math.random() - 0.5) * 25}deg) scale(0.18)`,
+            transform: `translate3d(${ox}px, ${oy}px, -60px) rotateX(34deg) rotateZ(${(Math.random() - 0.5) * 20}deg) scale(0.14)`,
             opacity: 0,
             offset: 0,
           },
           {
-            transform: `translate3d(${ox + (tx1 - ox) * 0.35}px, ${oy - 55}px, ${zMid * 0.45}px) rotateX(12deg) rotateZ(${bank * 0.5}deg) scale(0.88)`,
+            transform: `translate3d(${ox + (tx1 - ox) * 0.3}px, ${oy - 68}px, ${zMid * 0.4}px) rotateX(18deg) rotateZ(${bank * 0.45}deg) scale(0.82)`,
             opacity: 1,
             offset: 0.14,
           },
           {
-            transform: `translate3d(${tx1}px, ${ty1}px, ${zMid}px) rotateX(${10 - Math.random() * 20}deg) rotateY(${bank * 0.6}deg) rotateZ(${bank}deg) scale(1.12)`,
+            transform: `translate3d(${tx1}px, ${ty1}px, ${zMid}px) rotateX(${8 + Math.random() * 14}deg) rotateY(${bank * 0.5}deg) rotateZ(${bank}deg) scale(1.08)`,
             opacity: 1,
             offset: 0.38,
           },
           {
-            transform: `translate3d(${tx2}px, ${ty2}px, ${zMid * 0.65}px) rotateX(${-12 + Math.random() * 24}deg) rotateY(${-bank * 0.5}deg) rotateZ(${bank * 0.75}deg) scale(1.02)`,
+            transform: `translate3d(${tx2}px, ${ty2}px, ${zMid * 0.72}px) rotateX(${-10 + Math.random() * 22}deg) rotateY(${-bank * 0.45}deg) rotateZ(${bank * 0.72}deg) scale(1.0)`,
             opacity: 0.96,
             offset: 0.72,
           },
           {
-            transform: `translate3d(${tx3}px, ${ty3}px, ${zEnd}px) rotateX(18deg) rotateY(${bank * 0.8}deg) rotateZ(${bank * 0.4}deg) scale(0.68)`,
+            transform: `translate3d(${tx3}px, ${ty3}px, ${zEnd}px) rotateX(16deg) rotateY(${bank * 0.7}deg) rotateZ(${bank * 0.35}deg) scale(0.72)`,
             opacity: 0,
             offset: 1,
           },
@@ -408,7 +494,7 @@
         {
           duration,
           delay,
-          easing: "cubic-bezier(0.22, 0.82, 0.34, 1)",
+          easing: "cubic-bezier(0.22, 0.84, 0.34, 1)",
           fill: "both",
         }
       );
@@ -422,30 +508,34 @@
     const h = container.clientHeight || window.innerHeight;
 
     for (let i = 0; i < count; i++) {
-      const theme = BUTTERFLY_THEMES[i % BUTTERFLY_THEMES.length];
-      const size = (isSmallScreen() ? 24 : 28) + Math.random() * 24;
-      const flapSec = 0.2 + Math.random() * 0.16;
-      const el = createButterflyEl(size, theme, flapSec);
+      const species = BUTTERFLY_SPECIES[i % BUTTERFLY_SPECIES.length];
+      const tier = i % 3 === 0 ? "near" : i % 3 === 2 ? "far" : "mid";
+      const size = (isSmallScreen()
+        ? tier === "near" ? 50 : tier === "far" ? 26 : 36
+        : tier === "near" ? 64 : tier === "far" ? 30 : 44) + Math.random() * 10;
+      const blurPx = tier === "far" ? 1.1 : 0;
+      const flapSec = 0.36 + Math.random() * 0.24;
+      const el = createButterflyEl(size, species, flapSec, blurPx);
       container.appendChild(el);
 
       const fromLeft = i % 2 === 0;
-      const startX = fromLeft ? -70 : w + 70;
-      const endX = fromLeft ? w + 90 : -90;
-      const baseY = h * (0.14 + Math.random() * 0.72);
+      const startX = fromLeft ? -90 : w + 90;
+      const endX = fromLeft ? w + 110 : -110;
+      const baseY = h * (0.12 + Math.random() * 0.74);
       const y1 = baseY + (Math.random() - 0.5) * 140;
       const y2 = baseY + (Math.random() - 0.5) * 180;
-      const y3 = baseY + (Math.random() - 0.5) * 140;
-      const z = -60 + Math.random() * 190;
+      const y3 = baseY + (Math.random() - 0.5) * 130;
+      const z = tier === "near" ? 160 : tier === "far" ? -120 : 10;
       const tiltZ = fromLeft ? 28 : -28;
-      const duration = 5600 + Math.random() * 4400;
-      const delay = i * 420 + Math.random() * 600;
+      const duration = (tier === "far" ? 8600 : tier === "near" ? 5800 : 7000) + Math.random() * 2600;
+      const delay = i * 480 + Math.random() * 600;
 
       el.animate(
         [
-          { transform: `translate3d(${startX}px, ${baseY}px, ${z}px) rotateY(${fromLeft ? 18 : -18}deg) rotateZ(${tiltZ}deg) scale(0.85)`, opacity: 0 },
-          { transform: `translate3d(${startX + (endX - startX) * 0.25}px, ${y1}px, ${z + 55}px) rotateY(${fromLeft ? -12 : 12}deg) rotateZ(${tiltZ * 0.5}deg) scale(1.06)`, opacity: 0.95, offset: 0.18 },
-          { transform: `translate3d(${startX + (endX - startX) * 0.58}px, ${y2}px, ${z - 25}px) rotateY(${fromLeft ? 16 : -16}deg) rotateZ(${tiltZ * 0.9}deg) scale(0.95)`, opacity: 0.92, offset: 0.58 },
-          { transform: `translate3d(${startX + (endX - startX) * 0.85}px, ${y3}px, ${z + 40}px) rotateY(${fromLeft ? -10 : 10}deg) rotateZ(${tiltZ * 0.6}deg) scale(1.02)`, opacity: 0.88, offset: 0.85 },
+          { transform: `translate3d(${startX}px, ${baseY}px, ${z}px) rotateY(${fromLeft ? 18 : -18}deg) rotateZ(${tiltZ}deg) scale(0.86)`, opacity: 0 },
+          { transform: `translate3d(${startX + (endX - startX) * 0.25}px, ${y1}px, ${z + 55}px) rotateY(${fromLeft ? -14 : 14}deg) rotateZ(${tiltZ * 0.55}deg) scale(1.06)`, opacity: tier === "far" ? 0.76 : 0.96, offset: 0.18 },
+          { transform: `translate3d(${startX + (endX - startX) * 0.58}px, ${y2}px, ${z - 25}px) rotateY(${fromLeft ? 16 : -16}deg) rotateZ(${tiltZ * 0.9}deg) scale(0.96)`, opacity: tier === "far" ? 0.74 : 0.94, offset: 0.58 },
+          { transform: `translate3d(${startX + (endX - startX) * 0.85}px, ${y3}px, ${z + 40}px) rotateY(${fromLeft ? -12 : 12}deg) rotateZ(${tiltZ * 0.6}deg) scale(1.02)`, opacity: tier === "far" ? 0.7 : 0.9, offset: 0.85 },
           { transform: `translate3d(${endX}px, ${y3 - 40}px, ${z}px) rotateY(${fromLeft ? 14 : -14}deg) rotateZ(${tiltZ}deg) scale(0.82)`, opacity: 0 },
         ],
         {
@@ -1247,20 +1337,21 @@
     let nextTimer = null;
     let skipTimer = null;
 
-    // Gentle interactive 3D tilt following cursor/finger before opening
+    // Interactive 3D rotation following cursor/finger before opening
+    const cubeEl = giftBtn.querySelector(".gift-3d");
     scene.addEventListener("pointermove", (e) => {
-      if (opened || prefersReducedMotion) return;
+      if (opened || prefersReducedMotion || !cubeEl) return;
       const rect = giftBtn.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const ry = Math.max(-14, Math.min(14, ((e.clientX - cx) / window.innerWidth) * 26));
-      const rx = Math.max(-12, Math.min(12, -((e.clientY - cy) / window.innerHeight) * 22));
-      giftBtn.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
-      giftBtn.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+      const ry = Math.max(-48, Math.min(28, -24 + ((e.clientX - cx) / window.innerWidth) * 76));
+      const rx = Math.max(-34, Math.min(-6, -18 - ((e.clientY - cy) / window.innerHeight) * 28));
+      cubeEl.style.setProperty("--rx", `${rx.toFixed(1)}deg`);
+      cubeEl.style.setProperty("--ry", `${ry.toFixed(1)}deg`);
     });
     scene.addEventListener("pointerleave", () => {
-      giftBtn.style.setProperty("--rx", "0deg");
-      giftBtn.style.setProperty("--ry", "0deg");
+      cubeEl?.style.setProperty("--rx", "-18deg");
+      cubeEl?.style.setProperty("--ry", "-28deg");
     });
 
     function spawnGiftBurst() {
@@ -1347,7 +1438,7 @@
 
       nextTimer = setTimeout(() => {
         goToScene("scene-5");
-      }, prefersReducedMotion ? 750 : 2950);
+      }, prefersReducedMotion ? 750 : 3450);
     });
 
     scene.addEventListener("click", () => {
@@ -1363,8 +1454,8 @@
       clearTimeout(skipTimer);
       if (rafId) cancelAnimationFrame(rafId);
       giftBtn.classList.remove("is-opening");
-      giftBtn.style.setProperty("--rx", "0deg");
-      giftBtn.style.setProperty("--ry", "0deg");
+      cubeEl?.style.setProperty("--rx", "-18deg");
+      cubeEl?.style.setProperty("--ry", "-28deg");
       butterflyLayer.innerHTML = "";
       const { ctx, w, h } = scaleCanvas(popCanvas);
       ctx.clearRect(0, 0, w, h);
