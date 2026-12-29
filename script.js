@@ -3036,15 +3036,19 @@
       rafId = requestAnimationFrame(frame);
     }
 
-    // Tap anywhere on the finale sky to launch a firework!
+    // Tap anywhere on the finale sky to launch a firework (ignore Replay & voice player)
     scene.addEventListener("pointerdown", (e) => {
       if (e.target === replayBtn || replayBtn.contains(e.target)) return;
+      const vp = $("#s11-voice-player");
+      if (vp && (e.target === vp || vp.contains(e.target))) return;
       if (prefersReducedMotion) return;
       const rect = canvas.getBoundingClientRect();
       spawnFirework(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
     });
 
     replayBtn.addEventListener("click", () => {
+      const va = $("#voice-audio");
+      va?.pause?.();
       goToScene("scene-1");
     });
 
@@ -3067,6 +3071,9 @@
       clearInterval(fwTimer);
       rafId = null;
       fwTimer = null;
+      const va = $("#voice-audio");
+      va?.pause?.();
+      $("#s11-voice-player")?.classList.remove("is-playing");
       scene.classList.remove("is-curtain-open");
       if (lanternLayer) lanternLayer.innerHTML = "";
       butterflyLayer.innerHTML = "";

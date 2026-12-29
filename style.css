@@ -2260,9 +2260,22 @@ button {
   transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
 }
 
-.s11-stage.is-letter-visible .voice-player.is-available {
+.s11-stage.is-letter-visible .voice-player.is-available,
+.scene-final.is-active .final-voice-player.is-available {
   display: flex;
-  animation: voiceRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: voiceRiseIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.final-voice-player {
+  margin: 8px auto 4px;
+  max-width: min(92vw, 430px);
+  background:
+    linear-gradient(145deg, rgba(255, 240, 200, 0.16) 0%, rgba(194, 24, 91, 0.28) 55%, rgba(61, 12, 36, 0.72) 100%);
+  border: 1.5px solid rgba(255, 224, 137, 0.78);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(255, 214, 108, 0.24),
+    inset 0 1px 0 rgba(255, 250, 232, 0.42);
 }
 
 @keyframes voiceRiseIn {

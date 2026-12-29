@@ -561,33 +561,6 @@
             <p id="s11-signoff" class="letter-signoff"></p>
             <p id="s11-signature" class="letter-signature script-text"></p>
           </article>
-
-          <!-- Luxury Voice Note Player (sits right below the letter — original voice untouched!) -->
-          <div id="s11-voice-player" class="voice-player is-available">
-            <audio id="voice-audio" preload="auto" playsinline></audio>
-            <div class="voice-top-row">
-              <button id="voice-play-btn" class="voice-play-btn" type="button" aria-label="Play voice note">
-                <svg class="vp-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
-                <svg class="vp-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                  <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
-                </svg>
-              </button>
-              <div class="voice-meta">
-                <div class="voice-title-row">
-                  <span id="voice-label" class="voice-label"></span>
-                  <span id="voice-countdown" class="voice-countdown">--:--</span>
-                </div>
-                <div class="voice-wave" id="voice-wave" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span>
-                </div>
-              </div>
-            </div>
-            <input id="voice-seek" class="voice-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek voice note" />
-          </div>
         </div>
 
         <button id="s11-next-room" class="room-next-btn is-hidden" type="button"></button>
@@ -715,6 +688,34 @@
         <h1 id="final-title" class="final-title script-text"></h1>
         <p id="final-subtitle" class="final-subtitle"></p>
         <div class="final-divider" aria-hidden="true"></div>
+
+        <!-- Luxury Voice Note Player on Final Page (original voice untouched!) -->
+        <div id="s11-voice-player" class="voice-player final-voice-player is-available">
+          <audio id="voice-audio" preload="auto" playsinline></audio>
+          <div class="voice-top-row">
+            <button id="voice-play-btn" class="voice-play-btn" type="button" aria-label="Play voice note">
+              <svg class="vp-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="vp-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+              </svg>
+            </button>
+            <div class="voice-meta">
+              <div class="voice-title-row">
+                <span id="voice-label" class="voice-label"></span>
+                <span id="voice-countdown" class="voice-countdown">--:--</span>
+              </div>
+              <div class="voice-wave" id="voice-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <input id="voice-seek" class="voice-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek voice note" />
+        </div>
+
         <p id="final-footer" class="final-footer"></p>
         <button id="replay-btn" class="replay-btn" type="button"></button>
       </div>
