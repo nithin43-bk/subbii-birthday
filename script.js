@@ -95,10 +95,21 @@
       if (!muted) startOnFirstTap();
     });
 
+    function pauseForVideo() {
+      if (!available || audio.paused) return;
+      audio.pause();
+    }
+
+    function resumeAfterVideo() {
+      if (!available || !started || muted) return;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+
     window.addEventListener("pointerdown", startOnFirstTap, { once: true, passive: true });
     window.addEventListener("keydown", startOnFirstTap, { once: true });
 
-    return { startOnFirstTap };
+    return { startOnFirstTap, pauseForVideo, resumeAfterVideo };
   })();
 
   /* ---------- Hydrate personal text from CONFIG ---------- */
@@ -164,6 +175,17 @@
   $("#s12-seal-btn").textContent = CFG.SCENE_12.sealButton;
   $("#s12-stamp").textContent = CFG.SCENE_12.stampText;
   $("#s12-finish-btn").textContent = CFG.SCENE_12.finishButton;
+
+  $("#s13-room-label").textContent = CFG.SCENE_13.roomLabel;
+  $("#s13-title").textContent = CFG.SCENE_13.title;
+  $("#s13-subtitle").textContent = CFG.SCENE_13.subtitle;
+  $("#s13-next-room").textContent = CFG.SCENE_13.nextButton;
+
+  $("#s14-room-label").textContent = CFG.SCENE_14.roomLabel;
+  $("#s14-title").textContent = CFG.SCENE_14.title;
+  $("#s14-subtitle").textContent = CFG.SCENE_14.subtitle;
+  $("#s14-sound-text").textContent = CFG.SCENE_14.soundBadge;
+  $("#s14-finale-btn").textContent = CFG.SCENE_14.nextButton;
 
   $("#final-title").textContent = CFG.FINAL.title;
   $("#final-subtitle").textContent = CFG.FINAL.subtitle;
@@ -586,10 +608,12 @@
     "scene-10",
     "scene-11",
     "scene-12",
+    "scene-13",
+    "scene-14",
     "scene-final",
   ];
 
-  const ROOM_IDS = ["scene-9", "scene-10", "scene-11", "scene-12"];
+  const ROOM_IDS = ["scene-9", "scene-10", "scene-11", "scene-12", "scene-13", "scene-14"];
   const sceneHooks = {};
   const sceneCleanups = {};
   let currentSceneId = null;
@@ -2434,7 +2458,7 @@
       stopConfetti = fireConfetti(confettiCanvas, 3000);
     });
 
-    finishBtn.addEventListener("click", () => goToScene("scene-final"));
+    finishBtn.addEventListener("click", () => goToScene("scene-13"));
 
     sceneHooks["scene-12"] = () => {
       sealed = false;
@@ -2456,56 +2480,447 @@
   })();
 
   /* ==========================================================================
-     FINAL SCREEN (Gentle floating sparkles + 3D butterflies + Replay)
+     SCENE 13: ROOM 5 — 3D ROTATING OLD MEMORIES CAROUSEL
      ========================================================================== */
   (() => {
+    const viewport = $("#s13-viewport");
+    const ring = $("#s13-ring");
+    const dustCanvas = $("#s13-dust-canvas");
+    const butterflyLayer = $("#s13-butterfly-layer");
+    const prevBtn = $("#s13-prev");
+    const nextBtn = $("#s13-next");
+    const counterEl = $("#s13-counter");
+    const captionEl = $("#s13-caption");
+    const nextRoomBtn = $("#s13-next-room");
+    const lightbox = $("#s13-lightbox");
+    const lbImg = $("#s13-lb-img");
+    const lbCaption = $("#s13-lb-caption");
+    const lbClose = $("#s13-lb-close");
+
+    const memories = CFG.OLD_MEMORIES || [];
+    const total = memories.length || 1;
+    const stepDeg = 360 / total;
+    let angle = 0;
+    let targetAngle = 0;
+    let autoSpin = true;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartAngle = 0;
+    let dragMoved = false;
+    let rafId = null;
+    let dustRafId = null;
+    let cards = [];
+
+    function buildCarousel() {
+      ring.innerHTML = "";
+      cards = memories.map((mem, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "s13-card";
+        card.style.setProperty("--a", `${idx * stepDeg}deg`);
+        card.setAttribute("aria-label", `Memory ${idx + 1}: ${mem.caption || ""}`);
+
+        const img = document.createElement("img");
+        img.src = mem.src;
+        img.alt = mem.caption || "";
+        img.loading = "eager";
+        img.decoding = "async";
+        if (mem.position) img.style.objectPosition = mem.position;
+
+        card.appendChild(img);
+        card.addEventListener("click", () => {
+          if (dragMoved) return;
+          openLightbox(mem);
+        });
+        ring.appendChild(card);
+        return card;
+      });
+    }
+
+    function openLightbox(mem) {
+      lbImg.src = mem.src;
+      lbImg.alt = mem.caption || "";
+      lbCaption.textContent = mem.caption || "";
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      autoSpin = false;
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      autoSpin = true;
+    }
+
+    lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    function getFrontIndex(deg) {
+      const normalized = (((-deg) % 360) + 360) % 360;
+      return Math.round(normalized / stepDeg) % total;
+    }
+
+    function updateActiveCard() {
+      const frontIdx = getFrontIndex(angle);
+      cards.forEach((c, i) => c.classList.toggle("is-front", i === frontIdx));
+      const mem = memories[frontIdx];
+      if (mem) {
+        counterEl.textContent = `${String(frontIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        captionEl.textContent = mem.caption || "";
+      }
+    }
+
+    function animateCarousel(token) {
+      if (token !== transitionToken) return;
+      if (autoSpin && !dragging && !prefersReducedMotion) {
+        targetAngle -= 0.14;
+      }
+      angle += (targetAngle - angle) * 0.085;
+      ring.style.setProperty("--s13-rot", `${angle.toFixed(3)}deg`);
+      updateActiveCard();
+      rafId = requestAnimationFrame(() => animateCarousel(token));
+    }
+
+    function startDust(token) {
+      if (prefersReducedMotion) return;
+      const { ctx, w, h } = scaleCanvas(dustCanvas);
+      const count = isSmallScreen() ? 28 : 54;
+      const motes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2.4,
+        vy: -0.18 - Math.random() * 0.36,
+        phase: Math.random() * Math.PI * 2,
+      }));
+      function frame(now) {
+        if (token !== transitionToken) return;
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(now * 0.0024 + m.phase));
+          ctx.fillStyle = `rgba(255, 224, 137, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(m.x + Math.sin(now * 0.001 + m.phase) * 10, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        dustRafId = requestAnimationFrame(frame);
+      }
+      dustRafId = requestAnimationFrame(frame);
+    }
+
+    viewport.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      dragMoved = false;
+      autoSpin = false;
+      dragStartX = e.clientX;
+      dragStartAngle = targetAngle;
+      viewport.setPointerCapture?.(e.pointerId);
+    });
+    viewport.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      targetAngle = dragStartAngle + dx * 0.36;
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      viewport.releasePointerCapture?.(e.pointerId);
+      setTimeout(() => { autoSpin = !lightbox.classList.contains("is-open"); }, 2200);
+    };
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    prevBtn.addEventListener("click", () => {
+      autoSpin = false;
+      targetAngle = Math.round(targetAngle / stepDeg) * stepDeg + stepDeg;
+      setTimeout(() => { autoSpin = !lightbox.classList.contains("is-open"); }, 3500);
+    });
+    nextBtn.addEventListener("click", () => {
+      autoSpin = false;
+      targetAngle = Math.round(targetAngle / stepDeg) * stepDeg - stepDeg;
+      setTimeout(() => { autoSpin = !lightbox.classList.contains("is-open"); }, 3500);
+    });
+    nextRoomBtn.addEventListener("click", () => goToScene("scene-14"));
+
+    buildCarousel();
+
+    sceneHooks["scene-13"] = (token) => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (dustRafId) cancelAnimationFrame(dustRafId);
+      closeLightbox();
+      angle = 0;
+      targetAngle = 0;
+      autoSpin = true;
+      animateCarousel(token);
+      startDust(token);
+      launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 5 : 8);
+    };
+
+    sceneCleanups["scene-13"] = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (dustRafId) cancelAnimationFrame(dustRafId);
+      rafId = null;
+      dustRafId = null;
+      closeLightbox();
+      butterflyLayer.innerHTML = "";
+    };
+  })();
+
+  /* ==========================================================================
+     SCENE 14: ROOM 6 — CINEMA VIDEO MEMORIES (ORIGINAL VOICE/AUDIO PRESERVED)
+     ========================================================================== */
+  (() => {
+    const screen = $("#s14-screen");
+    const video = $("#s14-video");
+    const playOverlay = $("#s14-play-overlay");
+    const eq = $("#s14-eq");
+    const vidTitle = $("#s14-vid-title");
+    const vidCaption = $("#s14-vid-caption");
+    const reelsWrap = $("#s14-reels");
+    const prevBtn = $("#s14-prev-vid");
+    const nextBtn = $("#s14-next-vid");
+    const finaleBtn = $("#s14-finale-btn");
+
+    const videos = CFG.VIDEOS || [];
+    let activeIdx = 0;
+    let reelButtons = [];
+
+    function buildReels() {
+      reelsWrap.innerHTML = "";
+      reelButtons = videos.map((v, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "s14-reel-btn";
+        btn.setAttribute("role", "tab");
+        btn.innerHTML = `
+          <span class="s14-reel-num">0${idx + 1}</span>
+          <span class="s14-reel-title">${v.title || `Reel ${idx + 1}`}</span>
+        `;
+        btn.addEventListener("click", () => loadVideo(idx, true));
+        reelsWrap.appendChild(btn);
+        return btn;
+      });
+    }
+
+    function loadVideo(idx, autoPlay = false) {
+      if (videos.length === 0) return;
+      activeIdx = (idx + videos.length) % videos.length;
+      const item = videos[activeIdx];
+
+      screen.classList.add("is-switching");
+      video.pause();
+      setTimeout(() => {
+        video.src = item.src;
+        video.muted = false; // Keep original voice/sound 100% preserved!
+        video.volume = 1;
+        video.load();
+        vidTitle.textContent = `${item.title || `Reel ${activeIdx + 1}`}`;
+        vidCaption.textContent = item.caption || "";
+        reelButtons.forEach((b, i) => {
+          b.classList.toggle("is-active", i === activeIdx);
+          b.setAttribute("aria-selected", String(i === activeIdx));
+        });
+        playOverlay.classList.remove("is-hidden");
+        eq.classList.remove("is-playing");
+        screen.classList.remove("is-switching");
+
+        if (autoPlay) {
+          AudioCtrl.pauseForVideo();
+          const p = video.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      }, 220);
+    }
+
+    playOverlay.addEventListener("click", () => {
+      AudioCtrl.pauseForVideo();
+      video.muted = false;
+      video.volume = 1;
+      const p = video.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    });
+
+    video.addEventListener("play", () => {
+      AudioCtrl.pauseForVideo();
+      playOverlay.classList.add("is-hidden");
+      eq.classList.add("is-playing");
+    });
+
+    video.addEventListener("pause", () => {
+      eq.classList.remove("is-playing");
+      if (video.currentTime === 0 || video.ended) {
+        playOverlay.classList.remove("is-hidden");
+      }
+      AudioCtrl.resumeAfterVideo();
+    });
+
+    video.addEventListener("ended", () => {
+      eq.classList.remove("is-playing");
+      playOverlay.classList.remove("is-hidden");
+      AudioCtrl.resumeAfterVideo();
+    });
+
+    prevBtn.addEventListener("click", () => loadVideo(activeIdx - 1, true));
+    nextBtn.addEventListener("click", () => loadVideo(activeIdx + 1, true));
+    finaleBtn.addEventListener("click", () => {
+      video.pause();
+      AudioCtrl.resumeAfterVideo();
+      goToScene("scene-final");
+    });
+
+    buildReels();
+
+    sceneHooks["scene-14"] = () => {
+      loadVideo(0, false);
+    };
+
+    sceneCleanups["scene-14"] = () => {
+      video.pause();
+      eq.classList.remove("is-playing");
+      AudioCtrl.resumeAfterVideo();
+    };
+  })();
+
+  /* ==========================================================================
+     FINAL SCREEN (Grand Closing: Curtains + Fireworks + 3D Sky Lanterns + Butterflies)
+     ========================================================================== */
+  (() => {
+    const scene = $("#scene-final");
     const canvas = $("#final-canvas");
+    const lanternLayer = $("#final-lantern-layer");
     const butterflyLayer = $("#final-butterfly-layer");
     const replayBtn = $("#replay-btn");
     let rafId = null;
+    let fwTimer = null;
+    let rockets = [];
+    let sparks = [];
+    let stars = [];
 
-    function startSparkles(token) {
+    const FW_COLORS = ["#ffe089", "#ff6fa5", "#ffffff", "#ffb454", "#c59bff", "#6ee2ff"];
+
+    function spawnFirework(x, y, w, h) {
+      const fx = x !== undefined ? x : w * (0.14 + Math.random() * 0.72);
+      const fy = y !== undefined ? y : h * (0.12 + Math.random() * 0.42);
+      const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+      const count = isSmallScreen() ? 28 : 48;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const spd = 1.6 + Math.random() * (isSmallScreen() ? 3.8 : 5.2);
+        sparks.push({
+          x: fx,
+          y: fy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.01,
+          size: 1.8 + Math.random() * 2.2,
+          color,
+        });
+      }
+    }
+
+    function buildLanterns() {
+      if (prefersReducedMotion || !lanternLayer) return;
+      lanternLayer.innerHTML = "";
+      const count = isSmallScreen() ? 7 : 12;
+      for (let i = 0; i < count; i++) {
+        const l = document.createElement("div");
+        l.className = "sky-lantern";
+        l.style.left = `${4 + (i * (92 / count)) + (Math.random() * 4 - 2)}%`;
+        l.style.setProperty("--l-size", `${(isSmallScreen() ? 22 : 26) + Math.random() * 18}px`);
+        l.style.setProperty("--l-dur", `${10 + Math.random() * 8}s`);
+        l.style.setProperty("--l-delay", `${i * 0.9}s`);
+        l.style.setProperty("--l-drift", `${(Math.random() - 0.5) * 70}px`);
+        lanternLayer.appendChild(l);
+      }
+    }
+
+    function startFinaleFx(token) {
       if (prefersReducedMotion) return;
       const { ctx, w, h } = scaleCanvas(canvas);
-      const count = isSmallScreen() ? 18 : 32;
-      const palette = ["#ffe28c", "#ff9ec0", "#ffffff", "#e0a83a"];
-      const items = Array.from({ length: count }, () => ({
+      sparks = [];
+      rockets = [];
+      stars = Array.from({ length: isSmallScreen() ? 22 : 40 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        vy: -0.35 - Math.random() * 0.65,
-        size: 5 + Math.random() * 9,
+        vy: -0.25 - Math.random() * 0.45,
+        size: 4 + Math.random() * 7,
         phase: Math.random() * Math.PI * 2,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        isHeart: Math.random() > 0.35,
+        color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
+        isHeart: Math.random() > 0.5,
       }));
+
+      // Initial celebratory fireworks bursts!
+      spawnFirework(w * 0.28, h * 0.24, w, h);
+      setTimeout(() => { if (token === transitionToken) spawnFirework(w * 0.72, h * 0.22, w, h); }, 380);
+      setTimeout(() => { if (token === transitionToken) spawnFirework(w * 0.5, h * 0.18, w, h); }, 820);
+
+      fwTimer = setInterval(() => {
+        if (token !== transitionToken) return;
+        spawnFirework(undefined, undefined, w, h);
+      }, 1650);
 
       function frame(now) {
         if (token !== transitionToken) return;
         ctx.clearRect(0, 0, w, h);
-        for (const p of items) {
+
+        // Ambient twinkling hearts/dust
+        for (const p of stars) {
           p.y += p.vy;
-          if (p.y < -20) {
-            p.y = h + 20;
-            p.x = Math.random() * w;
-          }
-          const sway = Math.sin(now * 0.0014 + p.phase) * 14;
-          const alpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now * 0.002 + p.phase));
+          if (p.y < -16) { p.y = h + 16; p.x = Math.random() * w; }
+          const sway = Math.sin(now * 0.0014 + p.phase) * 12;
+          const alpha = 0.25 + 0.4 * (0.5 + 0.5 * Math.sin(now * 0.002 + p.phase));
           if (p.isHeart) {
             drawMiniHeart(ctx, p.x + sway, p.y, p.size, p.color, 0, alpha);
           } else {
-            ctx.save();
-            ctx.globalAlpha = alpha;
             ctx.fillStyle = p.color;
+            ctx.globalAlpha = alpha;
             ctx.beginPath();
-            ctx.arc(p.x + sway, p.y, p.size * 0.32, 0, Math.PI * 2);
+            ctx.arc(p.x + sway, p.y, p.size * 0.28, 0, Math.PI * 2);
             ctx.fill();
-            ctx.restore();
+            ctx.globalAlpha = 1;
           }
         }
+
+        // Fireworks sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.vx *= 0.975;
+          s.vy = s.vy * 0.975 + 0.055;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.alpha -= s.decay;
+          if (s.alpha <= 0.02) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = s.alpha;
+          ctx.fillStyle = s.color;
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         rafId = requestAnimationFrame(frame);
       }
       rafId = requestAnimationFrame(frame);
     }
+
+    // Tap anywhere on the finale sky to launch a firework!
+    scene.addEventListener("pointerdown", (e) => {
+      if (e.target === replayBtn || replayBtn.contains(e.target)) return;
+      if (prefersReducedMotion) return;
+      const rect = canvas.getBoundingClientRect();
+      spawnFirework(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+    });
 
     replayBtn.addEventListener("click", () => {
       goToScene("scene-1");
@@ -2513,13 +2928,25 @@
 
     sceneHooks["scene-final"] = (token) => {
       if (rafId) cancelAnimationFrame(rafId);
-      startSparkles(token);
-      launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 6 : 10);
+      clearInterval(fwTimer);
+      scene.classList.remove("is-curtain-open");
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (token === transitionToken) scene.classList.add("is-curtain-open");
+        }, 120);
+      });
+      buildLanterns();
+      startFinaleFx(token);
+      launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 7 : 12);
     };
 
     sceneCleanups["scene-final"] = () => {
       if (rafId) cancelAnimationFrame(rafId);
+      clearInterval(fwTimer);
       rafId = null;
+      fwTimer = null;
+      scene.classList.remove("is-curtain-open");
+      if (lanternLayer) lanternLayer.innerHTML = "";
       butterflyLayer.innerHTML = "";
     };
   })();

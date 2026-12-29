@@ -47,6 +47,28 @@ window.CONFIG = {
     { src: "assets/photos/scratch-5.jpg", caption: "Sweetest smile in purple", position: "center 20%" },
   ],
 
+  // 10 unique photos for Room V — 3D Rotating Old Memories Gallery
+  OLD_MEMORIES: [
+    { src: "assets/old/old-1.jpg", caption: "Jasmine, silk & pure grace", position: "center 20%" },
+    { src: "assets/old/old-2.jpg", caption: "Golden days by the lake", position: "center 25%" },
+    { src: "assets/old/old-3.jpg", caption: "Red roses & peaceful smiles", position: "center 28%" },
+    { src: "assets/old/old-4.jpg", caption: "Heart hands & total swag", position: "center 25%" },
+    { src: "assets/old/old-5.jpg", caption: "Timeless monochrome magic", position: "center 22%" },
+    { src: "assets/old/old-6.jpg", caption: "Partners in pure mischief", position: "center 22%" },
+    { src: "assets/old/old-7.jpg", caption: "Saree with sneakers icon", position: "center 18%" },
+    { src: "assets/old/old-8.jpg", caption: "Cutest pout on record", position: "center 24%" },
+    { src: "assets/old/old-9.jpg", caption: "Wink & endless good vibes", position: "center 24%" },
+    { src: "assets/old/old-10.jpg", caption: "Balloons & the brightest laugh", position: "center 30%" },
+  ],
+
+  // 4 Video Memories for Room VI — Cinema Reel (original voice/audio preserved!)
+  VIDEOS: [
+    { src: "assets/videos/video-1.mp4", title: "Reel I", caption: "Moments worth replaying forever" },
+    { src: "assets/videos/video-2.mp4", title: "Reel II", caption: "Pure joy caught on camera" },
+    { src: "assets/videos/video-3.mp4", title: "Reel III", caption: "Unfiltered laughs & real vibes" },
+    { src: "assets/videos/video-4.mp4", title: "Reel IV", caption: "A tiny film for my favorite person" },
+  ],
+
   // Accessibility / UI labels
   UI: {
     muteAria: "Toggle background music",
@@ -171,13 +193,30 @@ window.CONFIG = {
     sealButton: "Make it official",
     stampText: "SEALED",
     sealedNote: `Best Friend Pact officially sealed for ${HER_NAME}!`,
-    finishButton: "Open final wish",
+    finishButton: "Enter Old Memories",
   },
 
-  // Final screen
+  // Scene 13: Room 5 — 3D Rotating Old Memories Gallery
+  SCENE_13: {
+    roomLabel: "Room V",
+    title: "Old Memories",
+    subtitle: "Drag or swipe to spin through time — tap any photo to admire",
+    nextButton: "Watch Our Videos",
+  },
+
+  // Scene 14: Room 6 — Cinema Video Reel (original sound preserved)
+  SCENE_14: {
+    roomLabel: "Room VI",
+    title: "Our Video Memories",
+    subtitle: "Turn your volume up — real voices, real laughs, zero edits",
+    soundBadge: "Original Sound On",
+    nextButton: "Grand Finale",
+  },
+
+  // Final screen (Grand Closing Animation)
   FINAL: {
     title: `Happy Birthday, ${HER_NAME}!`,
-    subtitle: `Cheers to your best year yet — from your best friend, ${MY_NAME}.`,
-    footer: "Replay anytime you want a smile.",
+    subtitle: `Every memory, every laugh, every frame — forever iconic.`,
+    footer: "Tap the sky for fireworks · Replay anytime you want a smile.",
   },
 };

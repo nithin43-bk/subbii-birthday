@@ -607,26 +607,115 @@
       </div>
     </section>
 
-    <!-- ==================== FINAL SCREEN ==================== -->
+    <!-- ==================== SCENE 13: ROOM 5 — 3D OLD MEMORIES CAROUSEL ==================== -->
+    <section id="scene-13" class="scene scene-13 room-scene" aria-label="Room 5: Old Memories">
+      <canvas id="s13-dust-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="s13-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
+
+      <div class="s13-cosmos-glow" aria-hidden="true"></div>
+
+      <div class="s13-header">
+        <span id="s13-room-label" class="room-badge"></span>
+        <h2 id="s13-title" class="s13-title script-text"></h2>
+        <p id="s13-subtitle" class="s13-subtitle"></p>
+      </div>
+
+      <div id="s13-viewport" class="s13-viewport" aria-label="3D rotating memory gallery">
+        <div class="s13-pedestal" aria-hidden="true"></div>
+        <div id="s13-ring" class="s13-ring"></div>
+      </div>
+
+      <div class="s13-controls">
+        <button id="s13-prev" class="s13-arrow" type="button" aria-label="Previous memory">&#8249;</button>
+        <div class="s13-caption-pill">
+          <span id="s13-counter" class="s13-counter">01 / 10</span>
+          <span class="s13-dot-sep" aria-hidden="true">·</span>
+          <span id="s13-caption" class="s13-caption"></span>
+        </div>
+        <button id="s13-next" class="s13-arrow" type="button" aria-label="Next memory">&#8250;</button>
+      </div>
+
+      <button id="s13-next-room" class="room-next-btn s13-next-btn" type="button"></button>
+
+      <!-- 3D Spotlight Lightbox when a photo is tapped -->
+      <div id="s13-lightbox" class="s13-lightbox" aria-hidden="true" role="dialog" aria-label="Memory preview">
+        <button id="s13-lb-close" class="s13-lb-close" type="button" aria-label="Close preview">&times;</button>
+        <div class="s13-lb-card">
+          <img id="s13-lb-img" alt="" />
+          <p id="s13-lb-caption" class="s13-lb-caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 14: ROOM 6 — CINEMA VIDEO MEMORIES ==================== -->
+    <section id="scene-14" class="scene scene-14 room-scene" aria-label="Room 6: Video Memories">
+      <div class="s14-film-strip s14-film-top" aria-hidden="true"></div>
+      <div class="s14-film-strip s14-film-bottom" aria-hidden="true"></div>
+      <div class="s14-cinema-glow" aria-hidden="true"></div>
+
+      <div class="s14-content">
+        <div class="s14-header">
+          <span id="s14-room-label" class="room-badge"></span>
+          <h2 id="s14-title" class="s14-title script-text"></h2>
+          <p id="s14-subtitle" class="s14-subtitle"></p>
+          <div class="s14-sound-pill">
+            <span class="s14-eq" id="s14-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="s14-sound-text"></span>
+          </div>
+        </div>
+
+        <div class="s14-theater-wrap">
+          <div class="s14-ambient-halo" aria-hidden="true"></div>
+          <div id="s14-screen" class="s14-screen">
+            <video id="s14-video" class="s14-video" controls playsinline preload="metadata"></video>
+            <button id="s14-play-overlay" class="s14-play-overlay" type="button" aria-label="Play video with sound">
+              <span class="s14-play-icon" aria-hidden="true">&#9654;</span>
+              <span id="s14-play-label" class="s14-play-label">Tap to watch with sound</span>
+            </button>
+          </div>
+          <div class="s14-now-playing">
+            <button id="s14-prev-vid" class="s13-arrow s14-arrow" type="button" aria-label="Previous video">&#8249;</button>
+            <div class="s14-now-meta">
+              <strong id="s14-vid-title"></strong>
+              <span id="s14-vid-caption"></span>
+            </div>
+            <button id="s14-next-vid" class="s13-arrow s14-arrow" type="button" aria-label="Next video">&#8250;</button>
+          </div>
+        </div>
+
+        <div id="s14-reels" class="s14-reels" role="tablist" aria-label="Video reels"></div>
+
+        <button id="s14-finale-btn" class="room-next-btn s14-finale-btn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL SCREEN (GRAND CLOSING ANIMATION) ==================== -->
     <section id="scene-final" class="scene scene-final" aria-label="Finale">
+      <div class="final-curtain final-curtain-left" aria-hidden="true"></div>
+      <div class="final-curtain final-curtain-right" aria-hidden="true"></div>
       <canvas id="final-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="final-lantern-layer" class="final-lantern-layer" aria-hidden="true"></div>
       <div id="final-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
       <div class="final-content">
+        <div class="final-crown" aria-hidden="true">&#10022; &#10023; &#10022;</div>
         <div class="final-heart" aria-hidden="true">&#9733;</div>
         <h1 id="final-title" class="final-title script-text"></h1>
         <p id="final-subtitle" class="final-subtitle"></p>
+        <div class="final-divider" aria-hidden="true"></div>
         <p id="final-footer" class="final-footer"></p>
         <button id="replay-btn" class="replay-btn" type="button"></button>
       </div>
     </section>
   </main>
 
-  <!-- Room progress dots (shown during Scenes 9-12) -->
+  <!-- Room progress dots (shown during Scenes 9-14) -->
   <nav id="room-dots" class="room-dots is-hidden" aria-label="Museum rooms">
     <button type="button" class="room-dot" data-target="scene-9" aria-label="Room 1"></button>
     <button type="button" class="room-dot" data-target="scene-10" aria-label="Room 2"></button>
     <button type="button" class="room-dot" data-target="scene-11" aria-label="Room 3"></button>
     <button type="button" class="room-dot" data-target="scene-12" aria-label="Room 4"></button>
+    <button type="button" class="room-dot" data-target="scene-13" aria-label="Room 5: Old Memories"></button>
+    <button type="button" class="room-dot" data-target="scene-14" aria-label="Room 6: Video Memories"></button>
   </nav>
 </body>
 </html>
