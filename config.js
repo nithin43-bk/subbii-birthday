@@ -16,7 +16,7 @@ window.CONFIG = {
   // Media paths (missing files safely fall back without breaking)
   AUDIO: {
     music: "assets/music.mp3",
-    voice: "assets/voice.mp3",
+    voice: "assets/voice.mp4",
   },
 
   // 15 photos used in the collage, scratch room, and puzzle
@@ -182,7 +182,7 @@ window.CONFIG = {
     ],
     signOff: "Always in your corner,",
     signature: `${MY_NAME}`,
-    voiceLabel: `Hear ${MY_NAME}'s birthday wish`,
+    voiceLabel: "A special voice wish for you",
     voicePlayAria: "Play birthday voice note",
     voicePauseAria: "Pause birthday voice note",
     nextButton: "One last room",

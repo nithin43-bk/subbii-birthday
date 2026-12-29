@@ -2307,9 +2307,10 @@
     const voiceAudio = $("#voice-audio");
     const voicePlayBtn = $("#voice-play-btn");
     const voiceCountdown = $("#voice-countdown");
+    const voiceSeek = $("#voice-seek");
 
     let opened = false;
-    let voiceAvailable = false;
+    let voiceAvailable = Boolean(CFG.AUDIO && CFG.AUDIO.voice);
     let openTimer = null;
 
     // Populate letter paragraphs from CONFIG
@@ -2327,9 +2328,14 @@
       return `${m}:${String(r).padStart(2, "0")}`;
     }
 
-    // Configure voice note player (hide cleanly if assets/voice.mp3 is missing)
+    // Configure voice note player (exact original voice untouched!)
     if (CFG.AUDIO && CFG.AUDIO.voice) {
       voiceAudio.src = CFG.AUDIO.voice;
+      voiceAudio.muted = false;
+      voiceAudio.volume = 1;
+      voiceAudio.playbackRate = 1;
+      voicePlayer.classList.add("is-available");
+
       voiceAudio.addEventListener("loadedmetadata", () => {
         voiceAvailable = true;
         voicePlayer.classList.add("is-available");
@@ -2339,31 +2345,60 @@
         voiceAvailable = false;
         voicePlayer.classList.remove("is-available");
       });
+      voiceAudio.addEventListener("play", () => {
+        AudioCtrl.pauseForVideo();
+        voicePlayer.classList.add("is-playing");
+        voicePlayBtn.setAttribute("aria-label", CFG.SCENE_11.voicePauseAria);
+      });
+      voiceAudio.addEventListener("pause", () => {
+        voicePlayer.classList.remove("is-playing");
+        voicePlayBtn.setAttribute("aria-label", CFG.SCENE_11.voicePlayAria);
+        AudioCtrl.resumeAfterVideo();
+      });
       voiceAudio.addEventListener("timeupdate", () => {
-        const left = Math.max(0, (voiceAudio.duration || 0) - voiceAudio.currentTime);
+        const dur = voiceAudio.duration || 0;
+        const left = Math.max(0, dur - voiceAudio.currentTime);
         voiceCountdown.textContent = fmtSec(left);
+        if (voiceSeek && dur > 0) {
+          const pct = (voiceAudio.currentTime / dur) * 100;
+          voiceSeek.value = String(pct);
+          voiceSeek.style.background = `linear-gradient(90deg, #ffe28c ${pct}%, rgba(255,240,220,0.22) ${pct}%)`;
+        }
       });
       voiceAudio.addEventListener("ended", () => {
         voicePlayer.classList.remove("is-playing");
         voicePlayBtn.setAttribute("aria-label", CFG.SCENE_11.voicePlayAria);
         voiceCountdown.textContent = fmtSec(voiceAudio.duration);
+        if (voiceSeek) {
+          voiceSeek.value = "0";
+          voiceSeek.style.background = "rgba(255,240,220,0.22)";
+        }
+        AudioCtrl.resumeAfterVideo();
+      });
+    }
+
+    if (voiceSeek) {
+      voiceSeek.addEventListener("input", () => {
+        const dur = voiceAudio.duration || 0;
+        if (dur > 0) {
+          voiceAudio.currentTime = (Number(voiceSeek.value) / 100) * dur;
+        }
       });
     }
 
     voicePlayBtn.addEventListener("click", () => {
       if (!voiceAvailable) return;
       if (voiceAudio.paused) {
+        AudioCtrl.pauseForVideo();
+        voiceAudio.muted = false;
+        voiceAudio.volume = 1;
+        voiceAudio.playbackRate = 1;
         const p = voiceAudio.play();
-        voicePlayer.classList.add("is-playing");
-        voicePlayBtn.setAttribute("aria-label", CFG.SCENE_11.voicePauseAria);
         p?.catch?.(() => {
-          voiceAvailable = false;
-          voicePlayer.classList.remove("is-available", "is-playing");
+          voicePlayer.classList.remove("is-playing");
         });
       } else {
         voiceAudio.pause();
-        voicePlayer.classList.remove("is-playing");
-        voicePlayBtn.setAttribute("aria-label", CFG.SCENE_11.voicePlayAria);
       }
     });
 
