@@ -970,6 +970,7 @@
     const underlineSpark = $("#s2-underline-spark");
     const subtitle = $("#s2-subtitle");
     const cakeBtn = $("#s2-cake-btn");
+    const cakeHint = $("#s2-cake-hint");
     const songPill = $("#s2-song-pill");
     const songText = $("#s2-song-text");
     const partyCanvas = $("#s2-party-canvas");
@@ -978,7 +979,9 @@
 
     let timers = [];
     let isLit = false;
+    let isCut = false;
     let rafId = null;
+    let cutBurstParts = [];
     let songCtx = null;
     let songTimer = null;
     let songMuted = false;
@@ -1125,6 +1128,29 @@
             ctx.globalAlpha = 1;
           }
         }
+
+        // Cake-cut burst particles (hearts + gold confetti!)
+        for (let i = cutBurstParts.length - 1; i >= 0; i--) {
+          const b = cutBurstParts[i];
+          b.vy += 0.16;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vrot;
+          b.alpha -= 0.011;
+          if (b.alpha <= 0.02) { cutBurstParts.splice(i, 1); continue; }
+          if (b.isHeart) {
+            drawMiniHeart(ctx, b.x, b.y, b.size, b.color, b.rot, b.alpha);
+          } else {
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.rot);
+            ctx.globalAlpha = b.alpha;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(-b.size * 0.45, -b.size * 0.3, b.size * 0.9, b.size * 0.6);
+            ctx.restore();
+          }
+        }
+
         rafId = requestAnimationFrame(frame);
       }
       rafId = requestAnimationFrame(frame);
@@ -1143,6 +1169,31 @@
       }
     }
 
+    function spawnCakeCutBurst() {
+      const rect = cakeBtn.getBoundingClientRect();
+      const sRect = partyCanvas.getBoundingClientRect();
+      const ox = rect.left - sRect.left + rect.width * 0.5;
+      const oy = rect.top - sRect.top + rect.height * 0.48;
+      const palette = ["#ffe089", "#ff6fa5", "#fff", "#ffb3d1", "#c69bff", "#8ee0ff"];
+      const count = isSmallScreen() ? 42 : 70;
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+        const spd = 3.5 + Math.random() * 8.2;
+        cutBurstParts.push({
+          x: ox + (Math.random() - 0.5) * 32,
+          y: oy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.2,
+          size: 6 + Math.random() * 9,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.16,
+          color: palette[i % palette.length],
+          isHeart: i % 2 === 0,
+          alpha: 1,
+        });
+      }
+    }
+
     function triggerLightCandle(token) {
       if (isLit) return;
       isLit = true;
@@ -1150,17 +1201,37 @@
       scene.classList.add("is-lit");
       songPill.classList.remove("is-hidden");
       continueBtn.classList.remove("is-hidden");
+      if (cakeHint) cakeHint.textContent = "Now tap the cake to cut it! \uD83C\uDF70";
 
       startBirthdaySong(token);
       startRoomCelebration(token);
       launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 10 : 16);
     }
 
+    function triggerCutCake() {
+      if (!isLit || isCut) return;
+      isCut = true;
+      scene.classList.add("is-cut");
+      if (cakeHint) cakeHint.textContent = `First slice is for you, ${CFG.HER_NAME}! \uD83C\uDF82`;
+      setTimeout(() => {
+        spawnCakeCutBurst();
+      }, 420);
+      // Extra celebration butterfly burst right from the cut cake!
+      const rect = cakeBtn.getBoundingClientRect();
+      const sRect = butterflyLayer.getBoundingClientRect();
+      launchButterflyBurst(butterflyLayer, rect.left - sRect.left + rect.width * 0.5, rect.top - sRect.top + rect.height * 0.45);
+      // Bring back gentle ambient butterflies after burst
+      timers.push(setTimeout(() => {
+        if (isLit) launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 12 : 18);
+      }, 3600));
+    }
+
     buildTitleLetters();
 
     cakeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      triggerLightCandle(transitionToken);
+      if (!isLit) triggerLightCandle(transitionToken);
+      else if (!isCut) triggerCutCake();
     });
 
     songPill.addEventListener("click", (e) => {
@@ -1181,8 +1252,11 @@
       stopBirthdaySong();
       if (rafId) cancelAnimationFrame(rafId);
       isLit = false;
+      isCut = false;
+      cutBurstParts = [];
       songMuted = false;
-      scene.classList.remove("is-lit");
+      scene.classList.remove("is-lit", "is-cut");
+      if (cakeHint) cakeHint.textContent = "Tap the candle to light & celebrate!";
       intro.classList.remove("is-visible");
       subtitle.classList.remove("is-visible");
       songPill.classList.add("is-hidden");
@@ -1231,6 +1305,8 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       isLit = false;
+      isCut = false;
+      cutBurstParts = [];
       butterflyLayer.innerHTML = "";
     };
   })();
