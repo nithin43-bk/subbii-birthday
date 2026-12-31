@@ -48,39 +48,181 @@
     ctx.restore();
   }
 
-  /* ---------- Background Music Controller ---------- */
+  /* ---------- Background Music Controller (MP3 + Lush Built-in Soundtrack Fallback) ---------- */
   const AudioCtrl = (() => {
     const audio = $("#bg-music");
     const btn = $("#mute-btn");
-    let available = true;
+    let useSynth = false;
     let started = false;
     let muted = false;
+    let pausedForMedia = false;
 
+    // Built-in original warm cinematic soundtrack (F major, ~68 BPM, Felt Piano + Pad + Celesta)
+    let actx = null;
+    let masterGain = null;
+    let delayNode = null;
+    let barTimer = null;
+    let barIdx = 0;
+
+    // 8-bar emotional friendship/birthday progression
+    const CHORDS = [
+      { pad: [174.61, 220.00, 261.63, 329.63], arp: [261.63, 329.63, 349.23, 440.00], mel: [[0, 523.25, 1.5], [2, 440.00, 1.0], [3, 523.25, 1.0]] }, // Fmaj7
+      { pad: [146.83, 220.00, 261.63, 329.63], arp: [220.00, 261.63, 329.63, 349.23], mel: [[0, 587.33, 1.5], [1.5, 523.25, 0.75], [2.5, 440.00, 1.5]] }, // Dm9
+      { pad: [116.54, 174.61, 220.00, 293.66], arp: [233.08, 293.66, 349.23, 440.00], mel: [[0, 466.16, 1.25], [1.5, 523.25, 1.25], [3, 440.00, 1.0]] }, // Bbmaj7
+      { pad: [130.81, 196.00, 261.63, 293.66], arp: [261.63, 293.66, 329.63, 392.00], mel: [[0, 392.00, 2.0], [2.5, 440.00, 1.2]] }, // C6sus4
+      { pad: [174.61, 220.00, 261.63, 329.63], arp: [261.63, 349.23, 440.00, 523.25], mel: [[0, 698.46, 1.5], [2, 659.25, 1.0], [3, 523.25, 1.0]] }, // Fmaj7 (lift)
+      { pad: [110.00, 164.81, 220.00, 261.63], arp: [220.00, 261.63, 329.63, 392.00], mel: [[0, 587.33, 1.25], [1.5, 523.25, 1.25], [3, 440.00, 1.0]] }, // Am7
+      { pad: [146.83, 174.61, 220.00, 293.66], arp: [220.00, 293.66, 349.23, 440.00], mel: [[0, 523.25, 1.5], [2, 466.16, 1.0], [3, 440.00, 1.0]] }, // Dm7
+      { pad: [130.81, 196.00, 233.08, 293.66], arp: [196.00, 261.63, 329.63, 392.00], mel: [[0, 392.00, 1.6], [2, 349.23, 0.9], [3, 329.63, 1.0]] }, // C9
+    ];
+
+    function initSynth() {
+      if (actx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      masterGain = actx.createGain();
+      masterGain.gain.setValueAtTime(muted || pausedForMedia ? 0.0001 : 0.28, actx.currentTime);
+
+      // Gentle dreamy hall delay
+      delayNode = actx.createDelay(1.0);
+      delayNode.delayTime.value = 0.36;
+      const fb = actx.createGain();
+      fb.gain.value = 0.3;
+      const wetFilter = actx.createBiquadFilter();
+      wetFilter.type = "lowpass";
+      wetFilter.frequency.value = 1800;
+      const wetGain = actx.createGain();
+      wetGain.gain.value = 0.34;
+
+      delayNode.connect(wetFilter);
+      wetFilter.connect(fb);
+      fb.connect(delayNode);
+      wetFilter.connect(wetGain);
+      wetGain.connect(masterGain);
+      masterGain.connect(actx.destination);
+      return true;
+    }
+
+    function playPad(freqs, startAt, dur) {
+      freqs.forEach((f, idx) => {
+        const osc = actx.createOscillator();
+        const filt = actx.createBiquadFilter();
+        const g = actx.createGain();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, startAt);
+        osc.detune.setValueAtTime((idx - 1.5) * 4, startAt);
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(620, startAt);
+        filt.frequency.linearRampToValueAtTime(1050, startAt + dur * 0.5);
+        filt.frequency.linearRampToValueAtTime(520, startAt + dur);
+        g.gain.setValueAtTime(0.0001, startAt);
+        g.gain.linearRampToValueAtTime(0.065, startAt + dur * 0.28);
+        g.gain.linearRampToValueAtTime(0.0001, startAt + dur + 0.35);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(masterGain);
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.45);
+      });
+    }
+
+    function playPianoNote(freq, startAt, dur, vol = 0.085) {
+      const osc = actx.createOscillator();
+      const osc2 = actx.createOscillator();
+      const filt = actx.createBiquadFilter();
+      const g = actx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, startAt);
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, startAt);
+      const g2 = actx.createGain();
+      g2.gain.value = 0.14;
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(2100, startAt);
+      filt.frequency.exponentialRampToValueAtTime(580, startAt + dur);
+      g.gain.setValueAtTime(0.0001, startAt);
+      g.gain.exponentialRampToValueAtTime(vol, startAt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      osc.connect(filt);
+      osc2.connect(g2);
+      g2.connect(filt);
+      filt.connect(g);
+      g.connect(masterGain);
+      g.connect(delayNode);
+      osc.start(startAt);
+      osc2.start(startAt);
+      osc.stop(startAt + dur + 0.08);
+      osc2.stop(startAt + dur + 0.08);
+    }
+
+    function scheduleBar() {
+      if (!actx || !started) return;
+      const beat = 0.88; // ~68 BPM romantic ballad feel
+      const barDur = beat * 4;
+      const now = actx.currentTime + 0.06;
+      const chord = CHORDS[barIdx % CHORDS.length];
+      barIdx++;
+
+      if (!muted && !pausedForMedia) {
+        playPad(chord.pad, now, barDur);
+        chord.arp.forEach((f, i) => {
+          playPianoNote(f, now + i * beat * 0.92, beat * 2.1, 0.07);
+        });
+        chord.mel.forEach(([bOff, f, len]) => {
+          playPianoNote(f, now + bOff * beat, len * beat * 1.4, 0.095);
+        });
+      }
+
+      barTimer = setTimeout(scheduleBar, barDur * 1000 - 40);
+    }
+
+    function setSynthLevel(target, fade = 0.45) {
+      if (!actx || !masterGain) return;
+      try {
+        if (actx.state === "suspended" && target > 0.01) actx.resume?.();
+        masterGain.gain.cancelScheduledValues(actx.currentTime);
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, target), actx.currentTime, fade * 0.35);
+      } catch (_) {}
+    }
+
+    // Prefer assets/music.mp3 if present; otherwise automatically play our warm original soundtrack!
     if (CFG.AUDIO && CFG.AUDIO.music) {
       audio.src = CFG.AUDIO.music;
       audio.volume = 0.45;
       audio.addEventListener("error", () => {
-        available = false;
-        btn.classList.add("is-hidden");
+        useSynth = true;
+        btn.classList.remove("is-hidden");
+        if (started && !muted && !pausedForMedia) {
+          if (initSynth() && !barTimer) scheduleBar();
+        }
       });
     } else {
-      available = false;
-      btn.classList.add("is-hidden");
+      useSynth = true;
     }
 
     btn.setAttribute("aria-label", CFG.UI.muteAria);
+    btn.classList.remove("is-hidden");
 
     function startOnFirstTap() {
-      if (started || !available) return;
+      if (started) return;
       started = true;
+      if (useSynth) {
+        if (initSynth()) {
+          setSynthLevel(muted || pausedForMedia ? 0.0001 : 0.28, 0.5);
+          if (!barTimer) scheduleBar();
+        }
+        return;
+      }
       audio.muted = muted;
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {
-          // Missing file or blocked autoplay: never throw or break
-          if (audio.error || audio.networkState === 3) {
-            available = false;
-            btn.classList.add("is-hidden");
+          useSynth = true;
+          btn.classList.remove("is-hidden");
+          if (initSynth()) {
+            setSynthLevel(muted || pausedForMedia ? 0.0001 : 0.28, 0.5);
+            if (!barTimer) scheduleBar();
           }
         });
       }
@@ -89,21 +231,38 @@
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       muted = !muted;
-      audio.muted = muted;
       btn.classList.toggle("is-muted", muted);
       btn.setAttribute("aria-pressed", String(muted));
-      if (!muted) startOnFirstTap();
+      if (!started) {
+        startOnFirstTap();
+        return;
+      }
+      if (useSynth) {
+        setSynthLevel(muted || pausedForMedia ? 0.0001 : 0.28, 0.25);
+      } else {
+        audio.muted = muted;
+        if (!muted && !pausedForMedia) audio.play?.().catch?.(() => {});
+      }
     });
 
     function pauseForVideo() {
-      if (!available || audio.paused) return;
-      audio.pause();
+      pausedForMedia = true;
+      if (useSynth) {
+        setSynthLevel(0.0001, 0.22);
+      } else if (!audio.paused) {
+        audio.pause();
+      }
     }
 
     function resumeAfterVideo() {
-      if (!available || !started || muted) return;
-      const p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+      pausedForMedia = false;
+      if (!started || muted) return;
+      if (useSynth) {
+        setSynthLevel(0.28, 0.55);
+      } else {
+        const p = audio.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
     }
 
     window.addEventListener("pointerdown", startOnFirstTap, { once: true, passive: true });
