@@ -175,20 +175,46 @@
       <button id="s1-continue" class="tap-continue is-hidden" type="button"></button>
     </section>
 
-    <!-- ==================== SCENE 2: BIRTHDAY REVEAL ==================== -->
-    <section id="scene-2" class="scene scene-2" aria-label="Scene 2">
-      <div class="s2-orbs" aria-hidden="true">
-        <span class="orb orb-1"></span>
-        <span class="orb orb-2"></span>
-        <span class="orb orb-3"></span>
-        <span class="orb orb-4"></span>
-        <span class="orb orb-5"></span>
+    <!-- ==================== SCENE 2: 3D BIRTHDAY PARTY ROOM ==================== -->
+    <section id="scene-2" class="scene scene-2" aria-label="Scene 2: Birthday Room">
+      <!-- Ambient Room Lighting Overlay (dim twilight -> dazzling golden party lights ON!) -->
+      <div class="s2-room-bg" aria-hidden="true"></div>
+      <div class="s2-light-beams" aria-hidden="true"></div>
+
+      <!-- Festive Ceiling Bunting Garlands -->
+      <div class="s2-bunting s2-bunting-left" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="s2-bunting s2-bunting-right" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
 
-      <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
-      <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
+      <!-- Twinkling Fairy Light Strings -->
+      <div class="s2-fairy-wire" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="s2-fairy-wire s2-fairy-wire-2" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
 
-      <div class="s2-content">
+      <!-- Glossy 3D Balloons Floating Around Room -->
+      <div class="s2-balloons" aria-hidden="true">
+        <span class="bl bl-a"></span>
+        <span class="bl bl-b"></span>
+        <span class="bl bl-c"></span>
+        <span class="bl bl-d"></span>
+        <span class="bl bl-e"></span>
+        <span class="bl bl-f"></span>
+        <span class="bl bl-g"></span>
+        <span class="bl bl-h"></span>
+      </div>
+
+      <!-- Flowers, Petals & Sparkle Shower Canvas + Realistic 3D Butterflies -->
+      <canvas id="s2-party-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+      <div id="s2-butterfly-layer" class="butterfly-layer" aria-hidden="true"></div>
+
+      <!-- Header Text -->
+      <div class="s2-header">
         <p id="s2-intro" class="s2-intro"></p>
         <div class="s2-title-wrap">
           <h1 id="s2-title" class="s2-title script-text" aria-label=""></h1>
@@ -197,17 +223,125 @@
               id="s2-underline-path"
               d="M20 22 C110 8, 220 34, 396 14"
               fill="none"
-              stroke="#e0a83a"
-              stroke-width="4.5"
+              stroke="#ffe089"
+              stroke-width="4"
               stroke-linecap="round"
             />
-            <circle id="s2-underline-spark" cx="396" cy="14" r="5" fill="#ffe28c" opacity="0" />
+            <circle id="s2-underline-spark" cx="396" cy="14" r="5" fill="#fff3c4" opacity="0" />
           </svg>
         </div>
         <p id="s2-subtitle" class="s2-subtitle"></p>
       </div>
 
-      <button id="s2-continue" class="tap-continue tap-continue-light is-hidden" type="button"></button>
+      <!-- 3D Birthday Table Stage: Cute Panda + Butterfly Cake + Lit Candle -->
+      <div class="s2-room-stage">
+        <div class="s2-table-surface" aria-hidden="true"></div>
+
+        <!-- Adorable Animated Birthday Panda -->
+        <div class="s2-panda" id="s2-panda" aria-label="Cute birthday panda">
+          <svg viewBox="0 0 180 205" class="panda-svg" role="img" aria-label="Cute panda wearing a party hat">
+            <!-- Soft shadow -->
+            <ellipse cx="90" cy="188" rx="52" ry="11" fill="rgba(20,4,14,0.34)" />
+            <!-- Party Hat -->
+            <g class="panda-hat">
+              <path d="M68 56 L92 10 L114 56 Z" fill="#ff6fa5" stroke="#fff3c7" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M77 40 L105 40 M82 27 L99 27" stroke="#ffe089" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="92" cy="9" r="7.5" fill="#ffe28c" />
+            </g>
+            <!-- Cute round ears -->
+            <circle cx="52" cy="64" r="18" fill="#1e1518" />
+            <circle cx="52" cy="64" r="9" fill="#f7b2c8" opacity="0.55" />
+            <circle cx="128" cy="64" r="18" fill="#1e1518" />
+            <circle cx="128" cy="64" r="9" fill="#f7b2c8" opacity="0.55" />
+            <!-- Chubby white body -->
+            <ellipse cx="90" cy="148" rx="46" ry="42" fill="#fffaf5" stroke="#2c1d22" stroke-width="2" />
+            <!-- Legs -->
+            <ellipse cx="64" cy="179" rx="18" ry="14" fill="#1e1518" />
+            <ellipse cx="64" cy="181" rx="9" ry="7" fill="#f8bfd2" opacity="0.65" />
+            <ellipse cx="116" cy="179" rx="18" ry="14" fill="#1e1518" />
+            <ellipse cx="116" cy="181" rx="9" ry="7" fill="#f8bfd2" opacity="0.65" />
+            <!-- Waving Right Arm -->
+            <g class="panda-arm-wave">
+              <ellipse cx="136" cy="134" rx="14" ry="28" fill="#1e1518" transform="rotate(-38 136 134)" />
+            </g>
+            <!-- Left Arm -->
+            <ellipse cx="45" cy="142" rx="14" ry="25" fill="#1e1518" transform="rotate(28 45 142)" />
+            <!-- Cute Pink Bow Tie -->
+            <path d="M90 124 L74 116 L74 132 Z M90 124 L106 116 L106 132 Z" fill="#ff5e96" stroke="#c2185b" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="90" cy="124" r="4.5" fill="#ffe089" />
+            <!-- Round Head -->
+            <ellipse cx="90" cy="90" rx="46" ry="39" fill="#fffaf5" stroke="#2c1d22" stroke-width="2" />
+            <!-- Eye Patches -->
+            <ellipse cx="70" cy="88" rx="13" ry="15" fill="#1e1518" transform="rotate(-18 70 88)" />
+            <ellipse cx="110" cy="88" rx="13" ry="15" fill="#1e1518" transform="rotate(18 110 88)" />
+            <!-- Sparkling Eyes -->
+            <g class="panda-eyes">
+              <circle cx="71" cy="87" r="6" fill="#fff" />
+              <circle cx="72" cy="87" r="3.6" fill="#1a1014" />
+              <circle cx="73.5" cy="85" r="1.7" fill="#fff" />
+              <circle cx="109" cy="87" r="6" fill="#fff" />
+              <circle cx="108" cy="87" r="3.6" fill="#1a1014" />
+              <circle cx="106.5" cy="85" r="1.7" fill="#fff" />
+            </g>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="56" cy="100" rx="8" ry="5" fill="#ff96b8" opacity="0.68" />
+            <ellipse cx="124" cy="100" rx="8" ry="5" fill="#ff96b8" opacity="0.68" />
+            <!-- Nose & Happy Smile -->
+            <ellipse cx="90" cy="97" rx="6.5" ry="4.5" fill="#1e1518" />
+            <path d="M81 105 Q90 113 99 105" fill="none" stroke="#1e1518" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Tiny celebration heart next to panda -->
+            <path class="panda-heart" d="M150 76 C146 70, 138 72, 140 80 C142 86, 150 92, 150 92 C150 92, 158 86, 160 80 C162 72, 154 70, 150 76 Z" fill="#ff669c" opacity="0" />
+          </svg>
+        </div>
+
+        <!-- 3D Butterfly-Design Birthday Cake with Interactive Candle -->
+        <button id="s2-cake-btn" class="s2-cake-btn" type="button" aria-label="Tap to light the birthday candle">
+          <div class="s2-candle-aura" aria-hidden="true"></div>
+          <div class="s2-cake-3d">
+            <!-- Cake Plate -->
+            <div class="cake-plate" aria-hidden="true"></div>
+
+            <!-- Bottom Tier -->
+            <div class="cake-tier tier-bottom">
+              <div class="cake-icing-drip"></div>
+              <div class="cake-pearls"></div>
+              <span class="cake-bfly cb-1" aria-hidden="true"></span>
+              <span class="cake-bfly cb-2" aria-hidden="true"></span>
+            </div>
+
+            <!-- Top Tier -->
+            <div class="cake-tier tier-top">
+              <div class="cake-icing-drip"></div>
+              <div class="cake-pearls"></div>
+              <span class="cake-bfly cb-3" aria-hidden="true"></span>
+              <span class="cake-bfly cb-4" aria-hidden="true"></span>
+            </div>
+
+            <!-- 3D Butterflies perched on top of cake -->
+            <span class="cake-top-bfly ctb-l" aria-hidden="true"></span>
+            <span class="cake-top-bfly ctb-r" aria-hidden="true"></span>
+
+            <!-- Golden Birthday Candle + Flame -->
+            <div class="cake-candle">
+              <div class="candle-wick"></div>
+              <div class="candle-flame" id="s2-flame">
+                <span class="flame-outer"></span>
+                <span class="flame-inner"></span>
+              </div>
+              <div class="candle-glow"></div>
+            </div>
+          </div>
+          <span id="s2-cake-hint" class="s2-cake-hint">Tap the candle to light &amp; celebrate!</span>
+        </button>
+      </div>
+
+      <div class="s2-actions">
+        <button id="s2-song-pill" class="s2-song-pill is-hidden" type="button" aria-label="Toggle birthday song">
+          <span class="s2-song-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="s2-song-text">Playing Happy Birthday ♪</span>
+        </button>
+        <button id="s2-continue" class="tap-continue tap-continue-light is-hidden" type="button"></button>
+      </div>
     </section>
 
     <!-- ==================== SCENE 3: HEART TREE ==================== -->

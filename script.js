@@ -960,7 +960,7 @@
   })();
 
   /* ==========================================================================
-     SCENE 2: I LOVE YOU
+     SCENE 2: 3D BIRTHDAY PARTY ROOM (PANDA, BALLOONS, BUTTERFLY CAKE & SONG)
      ========================================================================== */
   (() => {
     const scene = $("#scene-2");
@@ -969,13 +969,166 @@
     const underlinePath = $("#s2-underline-path");
     const underlineSpark = $("#s2-underline-spark");
     const subtitle = $("#s2-subtitle");
+    const cakeBtn = $("#s2-cake-btn");
+    const songPill = $("#s2-song-pill");
+    const songText = $("#s2-song-text");
+    const partyCanvas = $("#s2-party-canvas");
+    const butterflyLayer = $("#s2-butterfly-layer");
     const continueBtn = $("#s2-continue");
 
     let timers = [];
+    let isLit = false;
+    let rafId = null;
+    let songCtx = null;
+    let songTimer = null;
+    let songMuted = false;
+
     const clearTimers = () => {
       timers.forEach((t) => clearTimeout(t));
       timers = [];
     };
+
+    // Cute Music-Box "Happy Birthday to You" Synthesizer (Web Audio API — zero external files!)
+    const HB_NOTES = [
+      // [frequency Hz, beats]
+      [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
+      [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392.00, 1], [349.23, 2],
+      [261.63, 0.75], [261.63, 0.25], [523.25, 1], [440.00, 1], [349.23, 1], [329.63, 1], [293.66, 1.5],
+      [466.16, 0.75], [466.16, 0.25], [440.00, 1], [349.23, 1], [392.00, 1], [349.23, 2.4],
+    ];
+
+    function stopBirthdaySong() {
+      clearTimeout(songTimer);
+      songTimer = null;
+      if (songCtx) {
+        try { songCtx.close(); } catch (_) {}
+        songCtx = null;
+      }
+      songPill.classList.add("is-paused");
+      AudioCtrl.resumeAfterVideo();
+    }
+
+    function playBellNote(ctx, freq, startAt, dur) {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, startAt);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2, startAt);
+
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.08, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startAt + Math.max(0.28, dur * 1.15));
+
+      osc.connect(gain);
+      overtone.connect(og);
+      og.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startAt);
+      overtone.start(startAt);
+      osc.stop(startAt + Math.max(0.32, dur * 1.2));
+      overtone.stop(startAt + Math.max(0.32, dur * 1.2));
+    }
+
+    function startBirthdaySong(token) {
+      if (songMuted) return;
+      stopBirthdaySong();
+      AudioCtrl.pauseForVideo();
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      try {
+        songCtx = new AudioCtor();
+        if (songCtx.state === "suspended") songCtx.resume?.();
+        const beatSec = 0.44;
+        let t = songCtx.currentTime + 0.08;
+        HB_NOTES.forEach(([freq, beats]) => {
+          const d = beats * beatSec;
+          playBellNote(songCtx, freq, t, d);
+          // Warm low octave chime on downbeats
+          if (beats >= 1.5) playBellNote(songCtx, freq * 0.5, t, d * 1.1);
+          t += d;
+        });
+        const totalMs = (t - songCtx.currentTime + 0.6) * 1000;
+        songPill.classList.remove("is-paused");
+        songText.textContent = "Playing Happy Birthday ♪";
+
+        songTimer = setTimeout(() => {
+          if (token === transitionToken && isLit && !songMuted) {
+            startBirthdaySong(token);
+          }
+        }, totalMs);
+      } catch (_) {}
+    }
+
+    // Floating flowers, petals & golden sparkle shower when lights turn ON!
+    function drawFlower(ctx, x, y, r, color, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate((Math.PI * 2) / 5);
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.58, r * 0.36, r * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#ffe89e";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startRoomCelebration(token) {
+      if (prefersReducedMotion) return;
+      const { ctx, w, h } = scaleCanvas(partyCanvas);
+      const colors = ["#ff80b5", "#ffd0e4", "#fff4f8", "#ffe089", "#ffb39c", "#d6a4ff"];
+      const count = isSmallScreen() ? 38 : 62;
+      const items = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * w,
+        y: -20 - Math.random() * h,
+        vy: 1.1 + Math.random() * 2.1,
+        swayAmp: 12 + Math.random() * 22,
+        phase: Math.random() * Math.PI * 2,
+        size: 6 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.04,
+        color: colors[i % colors.length],
+        isFlower: i % 3 !== 0,
+      }));
+
+      function frame(now) {
+        if (token !== transitionToken || !isLit) return;
+        ctx.clearRect(0, 0, w, h);
+        for (const p of items) {
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > h + 24) {
+            p.y = -24;
+            p.x = Math.random() * w;
+          }
+          const sx = p.x + Math.sin(now * 0.0018 + p.phase) * p.swayAmp;
+          if (p.isFlower) {
+            drawFlower(ctx, sx, p.y, p.size, p.color, p.rot, 0.92);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            ctx.arc(sx, p.y, p.size * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+      rafId = requestAnimationFrame(frame);
+    }
 
     function buildTitleLetters() {
       const text = CFG.SCENE_2.title;
@@ -990,20 +1143,53 @@
       }
     }
 
+    function triggerLightCandle(token) {
+      if (isLit) return;
+      isLit = true;
+      songMuted = false;
+      scene.classList.add("is-lit");
+      songPill.classList.remove("is-hidden");
+      continueBtn.classList.remove("is-hidden");
+
+      startBirthdaySong(token);
+      startRoomCelebration(token);
+      launchAmbientButterflies(butterflyLayer, isSmallScreen() ? 10 : 16);
+    }
+
     buildTitleLetters();
 
-    continueBtn.addEventListener("click", () => goToScene("scene-3"));
-    scene.addEventListener("click", (e) => {
-      if (e.target === continueBtn) return;
-      if (!continueBtn.classList.contains("is-hidden")) goToScene("scene-3");
+    cakeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      triggerLightCandle(transitionToken);
     });
+
+    songPill.addEventListener("click", (e) => {
+      e.stopPropagation();
+      songMuted = !songMuted;
+      if (songMuted) {
+        stopBirthdaySong();
+        songText.textContent = "Song paused · Tap to play";
+      } else {
+        startBirthdaySong(transitionToken);
+      }
+    });
+
+    continueBtn.addEventListener("click", () => goToScene("scene-3"));
 
     sceneHooks["scene-2"] = (token) => {
       clearTimers();
-      scene.classList.remove("bars-in");
+      stopBirthdaySong();
+      if (rafId) cancelAnimationFrame(rafId);
+      isLit = false;
+      songMuted = false;
+      scene.classList.remove("is-lit");
       intro.classList.remove("is-visible");
       subtitle.classList.remove("is-visible");
+      songPill.classList.add("is-hidden");
       continueBtn.classList.add("is-hidden");
+      butterflyLayer.innerHTML = "";
+      const { ctx, w, h } = scaleCanvas(partyCanvas);
+      ctx.clearRect(0, 0, w, h);
 
       const letters = $$(".s2-letter", titleEl);
       letters.forEach((l) => l.classList.remove("is-in"));
@@ -1017,69 +1203,36 @@
 
       const fast = prefersReducedMotion;
 
-      // Slide cinema bars in
-      requestAnimationFrame(() => {
-        scene.classList.add("bars-in");
-      });
+      timers.push(setTimeout(() => { if (token === transitionToken) intro.classList.add("is-visible"); }, fast ? 100 : 280));
 
-      // Intro text
-      timers.push(
-        setTimeout(() => {
-          if (token !== transitionToken) return;
-          intro.classList.add("is-visible");
-        }, fast ? 120 : 520)
-      );
-
-      // Write title letter by letter
-      const letterStart = fast ? 240 : 1250;
-      const letterStep = fast ? 20 : 125;
+      const letterStart = fast ? 180 : 620;
+      const letterStep = fast ? 18 : 85;
       letters.forEach((span, idx) => {
-        timers.push(
-          setTimeout(() => {
-            if (token !== transitionToken) return;
-            span.classList.add("is-in");
-          }, letterStart + idx * letterStep)
-        );
+        timers.push(setTimeout(() => { if (token === transitionToken) span.classList.add("is-in"); }, letterStart + idx * letterStep));
       });
 
-      // Draw gold underline
-      const lineAt = letterStart + letters.length * letterStep + (fast ? 80 : 180);
-      timers.push(
-        setTimeout(() => {
+      const lineAt = letterStart + letters.length * letterStep + (fast ? 60 : 120);
+      timers.push(setTimeout(() => {
+        if (token !== transitionToken) return;
+        underlinePath.style.transition = fast ? "stroke-dashoffset 0.2s ease" : "stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
+        underlinePath.style.strokeDashoffset = "0";
+        timers.push(setTimeout(() => {
           if (token !== transitionToken) return;
-          underlinePath.style.transition = fast
-            ? "stroke-dashoffset 0.2s ease"
-            : "stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1)";
-          underlinePath.style.strokeDashoffset = "0";
-          timers.push(
-            setTimeout(() => {
-              if (token !== transitionToken) return;
-              underlineSpark.style.transition = "opacity 0.4s ease";
-              underlineSpark.setAttribute("opacity", "1");
-            }, fast ? 120 : 880)
-          );
-        }, lineAt)
-      );
-
-      // Subtitle
-      const subAt = lineAt + (fast ? 150 : 900);
-      timers.push(
-        setTimeout(() => {
-          if (token !== transitionToken) return;
+          underlineSpark.style.transition = "opacity 0.4s ease";
+          underlineSpark.setAttribute("opacity", "1");
           subtitle.classList.add("is-visible");
-          continueBtn.classList.remove("is-hidden");
-        }, subAt)
-      );
-
-      // Auto-advance smoothly to Scene 3
-      timers.push(
-        setTimeout(() => {
-          if (token === transitionToken) goToScene("scene-3");
-        }, subAt + 3400)
-      );
+        }, fast ? 80 : 620));
+      }, lineAt));
     };
 
-    sceneCleanups["scene-2"] = clearTimers;
+    sceneCleanups["scene-2"] = () => {
+      clearTimers();
+      stopBirthdaySong();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      isLit = false;
+      butterflyLayer.innerHTML = "";
+    };
   })();
 
   /* ==========================================================================
